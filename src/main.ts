@@ -59,14 +59,14 @@ function focusBody(object: THREE.Object3D, radius = 1): void {
 }
 
 function selectBody(name: string): void {
-  list.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
+  list!.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
     const active = button.dataset.bodyName === name;
     button.classList.toggle("selected", active);
     button.setAttribute("aria-pressed", String(active));
   });
 }
 function showBody(name: string, type: string, description: string, symbol: string, stats = ""): void {
-  info.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}`;
+  info!.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}`;
 }
 const entries = [
   { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
