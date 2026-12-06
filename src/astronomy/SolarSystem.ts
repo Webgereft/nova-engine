@@ -38,6 +38,45 @@ function smoothNoise(x: number, y: number): number {
   return THREE.MathUtils.lerp(a, b, sy);
 }
 
+const REAL_TEXTURES: Record<string, string> = {
+  Mercury: "2k_mercury.jpg",
+  Venus: "2k_venus_surface.jpg",
+  Earth: "2k_earth_daymap.jpg",
+  Mars: "2k_mars.jpg",
+  Jupiter: "2k_jupiter.jpg",
+  Saturn: "2k_saturn.jpg",
+  Uranus: "2k_uranus.jpg",
+  Neptune: "2k_neptune.jpg"
+};
+
+function loadRealPlanetTexture(name: string, fallback: THREE.Texture): THREE.Texture {
+  const file = REAL_TEXTURES[name];
+  if (!file) return fallback;
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
+  loader.load(
+    `https://www.solarsystemscope.com/textures/download/${file}`,
+    (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.anisotropy = 8;
+      const mesh = solarTextureTargets.get(name);
+      if (mesh) {
+        const material = mesh.material as THREE.MeshStandardMaterial;
+        const previous = material.map;
+        material.map = texture;
+        material.needsUpdate = true;
+        previous?.dispose();
+      } else texture.dispose();
+    },
+    undefined,
+    () => console.warn(`NOVA ENGINE: real texture unavailable for ${name}; procedural fallback retained.`)
+  );
+  return fallback;
+}
+
+const solarTextureTargets = new Map<string, THREE.Mesh>();
+
 function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
   const width = 1024, height = 512;
   const canvas = document.createElement("canvas");
@@ -169,7 +208,7 @@ export class SolarSystem {
     const pivot = new THREE.Group();
     this.group.add(pivot);
     const material = new THREE.MeshStandardMaterial({
-      map: makePlanetTexture(definition.name, definition.color),
+      map: loadRealPlanetTexture(definition.name, makePlanetTexture(definition.name, definition.color)),
       color: 0xffffff,
       roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
@@ -252,7 +291,7 @@ export class SolarSystem {
         }
       }
     });
-    geometries.forEach((geometry) => geometry.dispose());
+    solarTextureTargets.clear();\n    geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
     textures.forEach((texture) => texture.dispose());
   }
