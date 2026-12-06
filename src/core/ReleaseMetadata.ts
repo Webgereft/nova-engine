@@ -1,0 +1,3 @@
+export interface ReleaseMetadata { version:string; build:number; channel:"stable"|"beta"|"dev"; releasedAt:string; }
+export function validateReleaseMetadata(r:ReleaseMetadata):boolean { return /^\d+\.\d+\.\d+$/.test(r.version)&&Number.isInteger(r.build)&&r.build>=0&&["stable","beta","dev"].includes(r.channel)&&!Number.isNaN(Date.parse(r.releasedAt)); }
+export function releaseLabel(r:ReleaseMetadata):string { return `v${r.version} · Build ${r.build} · ${r.channel}`; }
