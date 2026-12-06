@@ -1,0 +1,3 @@
+export interface SceneBuildReport { created:string[]; skipped:string[]; warnings:string[]; errors:string[]; durationMs:number; }
+export function sceneBuildSucceeded(r:SceneBuildReport):boolean{return r.errors.length===0&&r.created.length>0&&Number.isFinite(r.durationMs)&&r.durationMs>=0;}
+export function sceneBuildSummary(r:SceneBuildReport):string{return `Objects: ${r.created.length}; skipped: ${r.skipped.length}; warnings: ${r.warnings.length}; errors: ${r.errors.length}`;}
