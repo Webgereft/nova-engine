@@ -14,7 +14,9 @@ const pauseButton = document.querySelector<HTMLButtonElement>("#pause-btn");
 const resetButton = document.querySelector<HTMLButtonElement>("#reset-btn");
 const speedInput = document.querySelector<HTMLInputElement>("#speed");
 const speedValue = document.querySelector<HTMLElement>("#speed-value");
-if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue) {
+const simTime = document.querySelector<HTMLElement>("#sim-time");
+const simState = document.querySelector<HTMLElement>("#sim-state");
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState) {
   throw new Error("NOVA ENGINE: required application elements are missing.");
 }
 
@@ -34,6 +36,7 @@ engine.add({
     cosmicClock.setSpeed(timeScale);
     if (!paused) {
       cosmicClock.update(delta);
+      simTime.textContent = cosmicClock.format();
       solarSystem.update(delta, timeScale);
       physics.update(delta, timeScale);
     }
@@ -92,6 +95,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
 
 pauseButton.addEventListener("click", () => {
   paused = !paused;
+  simState.textContent = paused ? "PAUSED" : "RUNNING";
   pauseButton.textContent = paused ? "▶ Resume" : "Ⅱ Pause";
   pauseButton.classList.toggle("primary", !paused);
 });
@@ -99,6 +103,8 @@ resetButton.addEventListener("click", () => {
   solarSystem.reset();
   physics.reset();
   cosmicClock.reset();
+  simTime.textContent = cosmicClock.format();
+  simState.textContent = paused ? "PAUSED" : "RUNNING";
   view.controls.target.set(0, 0, 0);
   view.camera.position.set(0, 48, 88);
   view.controls.update();
