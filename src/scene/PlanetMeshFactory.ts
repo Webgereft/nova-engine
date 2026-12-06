@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface PlanetMeshOptions { radius:number; widthSegments?:number; heightSegments?:number; color?:THREE.ColorRepresentation; }
+export function createPlanetMesh(o:PlanetMeshOptions):THREE.Mesh {const geometry=new THREE.SphereGeometry(o.radius,Math.max(8,o.widthSegments??64),Math.max(6,o.heightSegments??32));const material=new THREE.MeshStandardMaterial({color:o.color??0x6b9bd2,roughness:.82,metalness:.02});return new THREE.Mesh(geometry,material);}
