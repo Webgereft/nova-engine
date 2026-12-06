@@ -34,6 +34,21 @@ npm run preview
 
 In repository settings, open **Pages → Build and deployment** and select **GitHub Actions** as the source. The workflow in `.github/workflows/deploy.yml` builds and deploys the `dist` directory.
 
+## Physics module (Build 002)
+
+The `src/physics` module provides Newtonian N-body gravity and a velocity-Verlet integrator. Its unit convention is AU, solar masses, and Julian years, with `G = 4π²`. It includes optional gravitational softening and a center-of-mass-frame Sun–Earth example:
+
+```ts
+import { createEarthSunDemo } from "./physics";
+
+const simulation = createEarthSunDemo();
+simulation.step(1 / 365.25); // advance one day
+const bodies = simulation.getSnapshot();
+console.log(simulation.totalEnergy(), bodies);
+```
+
+This physics module is currently a standalone simulation layer. The visual planets still use the simplified orbital animation in `SolarSystem`; coupling the physics state to the renderer is a later integration step.
+
 ## Project structure
 
 - `src/core`: engine lifecycle
