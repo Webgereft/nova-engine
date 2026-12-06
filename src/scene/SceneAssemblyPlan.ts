@@ -1,0 +1,3 @@
+export interface SceneAssemblyStep { id:string; dependsOn:readonly string[]; critical:boolean; }
+export function assemblyOrder(steps:readonly SceneAssemblyStep[]):string[]{const done=new Set<string>(),out:string[]=[];while(out.length<steps.length){const ready=steps.filter(s=>!done.has(s.id)&&s.dependsOn.every(d=>done.has(d)));if(!ready.length)throw new Error("Scene assembly dependency cycle or missing dependency");for(const s of ready){done.add(s.id);out.push(s.id);}}return out;}
+export function missingAssemblyDependencies(steps:readonly SceneAssemblyStep[]):string[]{const ids=new Set(steps.map(s=>s.id));return [...new Set(steps.flatMap(s=>s.dependsOn.filter(d=>!ids.has(d))))];}
