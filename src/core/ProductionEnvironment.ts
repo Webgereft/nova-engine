@@ -1,0 +1,3 @@
+export interface ProductionEnvironment { mode:"development"|"staging"|"production"; basePath:string; assetBaseUrl:string; debugOverlay:boolean; }
+export function normalizeBasePath(path:string):string { const clean="/"+path.split("/").filter(Boolean).join("/"); return clean==="/" ? "/" : clean+"/"; }
+export function productionSafe(e:ProductionEnvironment):boolean { return e.mode==="production"&&!e.debugOverlay&&e.basePath.length>0&&e.assetBaseUrl.length>0; }
