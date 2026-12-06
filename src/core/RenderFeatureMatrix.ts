@@ -1,0 +1,3 @@
+export interface RenderFeature { id:string; webgl:boolean; webgpu:boolean; fallback?:string; }
+export function featuresForBackend(features:readonly RenderFeature[],backend:"webgl"|"webgpu"):string[] { return features.filter(f=>backend==="webgl"?f.webgl:f.webgpu).map(f=>f.id); }
+export function missingFeatureFallbacks(features:readonly RenderFeature[],backend:"webgl"|"webgpu"):Record<string,string> { return Object.fromEntries(features.filter(f=>!(backend==="webgl"?f.webgl:f.webgpu)&&f.fallback).map(f=>[f.id,f.fallback!])); }
