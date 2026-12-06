@@ -1,0 +1,4 @@
+import * as THREE from "three";
+import type { NebulaConfig } from "./NebulaConfig";
+function rand(seed:number){let s=seed|0;return()=>{s=(s*1664525+1013904223)|0;return(s>>>0)/4294967296;};}
+export function createNebulaGeometry(c:NebulaConfig):THREE.BufferGeometry {const n=Math.max(0,Math.floor(c.particleCount)),r=rand(c.seed),p=new Float32Array(n*3),col=new Float32Array(n*3);for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=Math.sqrt(r())*c.extent;p[i*3]=Math.cos(a)*d;p[i*3+1]=(r()-.5)*c.extent*.35;p[i*3+2]=Math.sin(a)*d;const t=r();col[i*3]=.35+.4*t;col[i*3+1]=.25+.3*r();col[i*3+2]=.65+.3*r();}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));return g;}
