@@ -49,6 +49,15 @@ engine.add({
 });
 engine.add(view);
 
+function focusBody(object: THREE.Object3D, radius = 1): void {
+  const target = object.getWorldPosition(new THREE.Vector3());
+  const direction = view.camera.position.clone().sub(view.controls.target).normalize();
+  const distance = Math.max(radius * 5, 8);
+  view.controls.target.copy(target);
+  view.camera.position.copy(target).addScaledVector(direction, distance);
+  view.controls.update();
+}
+
 function selectBody(name: string): void {
   list.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
     const active = button.dataset.bodyName === name;
@@ -76,7 +85,7 @@ for (const entry of entries) {
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     selectBody(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
-    view.controls.target.copy(body?.mesh.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3());
+    if (body) focusBody(body.mesh, body.definition.radius);\n    else focusBody(solarSystem.sun, 2.8);
   });
   list.appendChild(button);
 }
@@ -105,7 +114,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
-    if (body) view.controls.target.copy(body.mesh.getWorldPosition(new THREE.Vector3()));
+    if (body) focusBody(body.mesh, body.definition.radius);\n    else focusBody(solarSystem.sun, 2.8);
   }
 });
 
