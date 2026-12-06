@@ -13,6 +13,13 @@ export class Renderer implements EngineModule {
   private readonly host: HTMLElement;
   private readonly observer: ResizeObserver;
   private frames = 0;
+  private readonly pressedKeys = new Set<string>();
+  private readonly keyDown = (event: KeyboardEvent): void => {
+    const key = event.key.toLowerCase();
+    if (["w", "a", "s", "d", "q", "e"].includes(key)) this.pressedKeys.add(key);
+  };
+  private readonly keyUp = (event: KeyboardEvent): void => { this.pressedKeys.delete(event.key.toLowerCase()); };
+  private readonly clearKeys = (): void => { this.pressedKeys.clear(); };
   private fpsElapsed = 0;
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
   private readonly backgroundVisuals = createSceneVisualLayer();
@@ -51,6 +58,10 @@ export class Renderer implements EngineModule {
     });
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     applyCameraFrame(this.camera, this.controls, DEFAULT_SOLAR_SYSTEM_FRAME);
+    this.renderer.domElement.tabIndex = 0;
+    this.renderer.domElement.addEventListener("keydown", this.keyDown);
+    window.addEventListener("keyup", this.keyUp);
+    window.addEventListener("blur", this.clearKeys);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = .06;
     // Continuous exploration scale: close planetary views through distant galaxy fields.
@@ -112,6 +123,10 @@ export class Renderer implements EngineModule {
   dispose(): void {
     this.observer.disconnect();
     this.controls.dispose();
+    this.renderer.domElement.removeEventListener("keydown", this.keyDown);
+    window.removeEventListener("keyup", this.keyUp);
+    window.removeEventListener("blur", this.clearKeys);
+    this.pressedKeys.clear();
     this.backgroundVisuals.dispose();
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
