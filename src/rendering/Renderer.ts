@@ -86,7 +86,12 @@ export class Renderer implements EngineModule {
     this.frames++;
     this.fpsElapsed += deltaSeconds;
     if (this.fpsElapsed >= .5) {
-      if (this.fpsElement) this.fpsElement.textContent = `FPS ${Math.round(this.frames / this.fpsElapsed)}`;
+      if (this.fpsElement) {
+        const fps = Math.round(this.frames / this.fpsElapsed);
+        this.fpsElement.textContent = `FPS ${fps}`;
+        this.fpsElement.classList.toggle("fps-low", fps < 30);
+        this.fpsElement.classList.toggle("fps-good", fps >= 50);
+      }
       this.frames = 0;
       this.fpsElapsed = 0;
     }
