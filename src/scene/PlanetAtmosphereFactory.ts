@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface AtmosphereOptions { radius:number; color:THREE.ColorRepresentation; opacity:number; scale?:number; }
+export function createAtmosphereShell(o:AtmosphereOptions):THREE.Mesh {const g=new THREE.SphereGeometry(o.radius*Math.max(1.001,o.scale??1.04),48,24);const m=new THREE.MeshBasicMaterial({color:o.color,transparent:true,opacity:Math.max(0,Math.min(1,o.opacity)),side:THREE.BackSide,depthWrite:false});return new THREE.Mesh(g,m);}
