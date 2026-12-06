@@ -1,0 +1,3 @@
+export interface VisibilityNode { id:string; distance:number; visible:boolean; priority:number; }
+export function prioritizeVisibility(nodes:readonly VisibilityNode[],maxVisible:number):VisibilityNode[] { const limit=Math.max(0,Math.floor(maxVisible)); return [...nodes].sort((a,b)=>b.priority-a.priority||a.distance-b.distance).slice(0,limit).map(n=>({...n,visible:true})); }
+export function isWithinViewRange(distance:number,maxDistance:number):boolean { return Number.isFinite(distance)&&distance>=0&&distance<=maxDistance; }
