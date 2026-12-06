@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { EngineModule } from "../core/Engine";
 import { createSceneVisualLayer } from "../scene/SceneVisualLayer";
+import { rendererPixelRatio } from "./RenderResolution";
+import { DEFAULT_SOLAR_SYSTEM_FRAME, applyCameraFrame } from "./SceneCameraFraming";
 
 export class Renderer implements EngineModule {
   readonly scene = new THREE.Scene();
@@ -18,7 +20,9 @@ export class Renderer implements EngineModule {
   constructor(host: HTMLElement) {
     this.host = host;
     this.scene.background = new THREE.Color(0x050816);
-    this.camera.position.set(0, 48, 88);
+    this.camera.position.copy(DEFAULT_SOLAR_SYSTEM_FRAME.position);
+    this.camera.fov = DEFAULT_SOLAR_SYSTEM_FRAME.fov;
+    this.camera.updateProjectionMatrix();
     try {
       this.renderer = new THREE.WebGLRenderer({
         antialias: window.matchMedia("(max-width: 700px)").matches ? false : true,
@@ -29,7 +33,7 @@ export class Renderer implements EngineModule {
       throw new Error("NOVA ENGINE could not initialize WebGL.", { cause: error });
     }
     const mobile = window.matchMedia("(max-width: 700px)").matches;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    this.renderer.setPixelRatio(rendererPixelRatio(window.devicePixelRatio || 1, mobile));
     this.renderer.setSize(host.clientWidth, host.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -46,6 +50,7 @@ export class Renderer implements EngineModule {
       this.host.appendChild(notice);
     });
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    applyCameraFrame(this.camera, this.controls, DEFAULT_SOLAR_SYSTEM_FRAME);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = .06;
     this.controls.minDistance = 9;
@@ -79,6 +84,7 @@ export class Renderer implements EngineModule {
     const height = Math.max(1, this.host.clientHeight);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(rendererPixelRatio(window.devicePixelRatio || 1, window.matchMedia("(max-width: 700px)").matches));
     this.renderer.setSize(width, height);
   }
 
