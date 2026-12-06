@@ -1,0 +1,3 @@
+export interface SmokeCheckResult { route:string; status:number; canvas:boolean; css:boolean; consoleErrorCount:number; }
+export function smokeCheckPassed(r:SmokeCheckResult):boolean { return r.status>=200&&r.status<400&&r.canvas&&r.css&&r.consoleErrorCount===0; }
+export function smokeCheckIssues(r:SmokeCheckResult):string[] { const out:string[]=[]; if(r.status<200||r.status>=400)out.push("HTTP status "+r.status); if(!r.canvas)out.push("Canvas missing"); if(!r.css)out.push("CSS not applied"); if(r.consoleErrorCount)out.push("Console errors: "+r.consoleErrorCount); return out; }
