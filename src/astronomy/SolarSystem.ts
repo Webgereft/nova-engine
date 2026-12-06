@@ -51,16 +51,21 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
     const latitude = y / height;
     for (let x = 0; x < width; x++) {
       const u = x / width;
-      const broad = smoothNoise(u * 7, latitude * 5);\n      const medium = smoothNoise(u * 19, latitude * 13);\n      const fine = smoothNoise(u * 47, latitude * 31);\n      const n = broad * .52 + medium * .31 + fine * .17;
+      const broad = smoothNoise(u * 7, latitude * 5);
+      const medium = smoothNoise(u * 19, latitude * 13);
+      const fine = smoothNoise(u * 47, latitude * 31);
+      const n = broad * .52 + medium * .31 + fine * .17;
       let r = base.r, g = base.g, b = base.b;
       if (name === "Earth") {
         const polar = Math.abs(latitude - .5);
-        const warped = n + (smoothNoise(u * 11 + 4, latitude * 8 + 2) - .5) * .22;\n        const land = warped > .51;
+        const warped = n + (smoothNoise(u * 11 + 4, latitude * 8 + 2) - .5) * .22;
+        const land = warped > .51;
         if (polar > .43) { r = .82; g = .88; b = .94; }
         else if (land) { r = .18 + n * .12; g = .28 + n * .24; b = .12 + n * .08; }
         else { r = .025; g = .13 + n * .13; b = .34 + n * .22; }
       } else if (gas) {
-        const bandWarp = (smoothNoise(u * 12, latitude * 35) - .5) * .12;\n        const bands = .68 + .32 * Math.sin((latitude + bandWarp) * Math.PI * 2 * (name === "Jupiter" ? 25 : 17) + n * 4);
+        const bandWarp = (smoothNoise(u * 12, latitude * 35) - .5) * .12;
+        const bands = .68 + .32 * Math.sin((latitude + bandWarp) * Math.PI * 2 * (name === "Jupiter" ? 25 : 17) + n * 4);
         const storm = name === "Jupiter" && Math.pow((u - .72) / .075, 2) + Math.pow((latitude - .56) / .035, 2) < 1;
         r *= bands; g *= bands; b *= bands;
         if (storm) { r *= 1.25; g *= .72; b *= .55; }
