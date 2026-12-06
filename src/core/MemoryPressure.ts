@@ -1,0 +1,3 @@
+export type MemoryPressure="normal"|"warning"|"critical";
+export function classifyMemoryPressure(usedBytes:number,budgetBytes:number):MemoryPressure { if(!Number.isFinite(usedBytes)||!Number.isFinite(budgetBytes)||budgetBytes<=0)return "warning"; const ratio=usedBytes/budgetBytes; return ratio>=0.95?"critical":ratio>=0.8?"warning":"normal"; }
+export function shouldUnloadOptionalAssets(p:MemoryPressure):boolean { return p==="warning"||p==="critical"; }
