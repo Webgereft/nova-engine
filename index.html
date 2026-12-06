@@ -27,7 +27,7 @@
         <div class="button-row"><button id="pause-btn" class="control-btn primary">Ⅱ Pause</button><button id="reset-btn" class="control-btn">↺ Reset</button></div>
         <label class="speed-label" for="speed">TIME SCALE <strong id="speed-value">1.0×</strong></label>
         <input id="speed" type="range" min="0" max="8" step="0.5" value="1" />
-        <div class="speed-ends"><span>PAUSED</span><span>8×</span></div>
+        <div class="speed-ends"><span id="sim-state">RUNNING</span><span>8×</span></div><div class="sim-clock"><span>SIMULATION CLOCK</span><strong id="sim-time">T+ 0y 0d 00:00:00</strong></div>
         <div class="divider"></div><div class="control-title">CELESTIAL BODIES</div>
         <div id="body-list" class="body-list"></div>
         <footer class="panel-footer">NOVA ENGINE <span>v0.1.0</span></footer>
