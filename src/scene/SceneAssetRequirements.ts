@@ -1,0 +1,3 @@
+export interface SceneAssetRequirement { id:string; critical:boolean; expectedType:"texture"|"model"|"shader"|"catalog"; }
+export function criticalSceneAssets(r:readonly SceneAssetRequirement[]):string[]{return r.filter(x=>x.critical).map(x=>x.id);}
+export function validateSceneAssets(required:readonly SceneAssetRequirement[],loaded:readonly string[]):string[]{const set=new Set(loaded);return required.filter(x=>x.critical&&!set.has(x.id)).map(x=>x.id);}
