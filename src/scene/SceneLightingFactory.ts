@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface SceneLightingOptions { ambientIntensity:number; sunIntensity:number; sunColor?:THREE.ColorRepresentation; }
+export function createSceneLighting(o:SceneLightingOptions):THREE.Light[]{const ambient=new THREE.AmbientLight(0xffffff,Math.max(0,o.ambientIntensity));const sun=new THREE.PointLight(o.sunColor??0xfff1d0,Math.max(0,o.sunIntensity),0,2);sun.position.set(0,0,0);return[ambient,sun];}
