@@ -1,0 +1,2 @@
+export function configureCanvasHost(host:HTMLElement,background="#02030b"):void {host.style.position=host.style.position||"relative";host.style.overflow="hidden";host.style.width="100%";host.style.minHeight="100vh";host.style.background=background;}
+export function canvasHostReady(host:HTMLElement):boolean{return host.isConnected&&host.clientWidth>0&&host.clientHeight>0;}
