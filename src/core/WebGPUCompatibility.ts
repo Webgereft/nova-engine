@@ -1,0 +1,3 @@
+export interface WebGPUCompatibility { supported:boolean; secureContext:boolean; adapterAvailable:boolean; }
+export function webGPUReady(c:WebGPUCompatibility):boolean { return c.supported&&c.secureContext&&c.adapterAvailable; }
+export function webGPUBlockers(c:WebGPUCompatibility):string[] { const out:string[]=[]; if(!c.supported)out.push("WebGPU API unavailable"); if(!c.secureContext)out.push("Secure context required"); if(!c.adapterAvailable)out.push("GPU adapter unavailable"); return out; }
