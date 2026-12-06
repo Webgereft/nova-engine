@@ -22,5 +22,29 @@ export function createSceneVisualLayer():SceneVisualLayer {
   galaxy.rotation.z=.18;
   galaxy.position.set(0,-10,-34);
   group.add(galaxy);
-  return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();}};
+
+  // Nearby deep-space galaxies: independent 3D systems at different positions,
+  // inclinations, sizes and star densities so the scene is not a single-galaxy backdrop.
+  const galaxySystems: Array<{ name: string; config: GalaxyConfig; position: THREE.Vector3; tilt: THREE.Vector3; opacity: number }> = [
+    { name: "NOVA_GALAXY_ANDROMEDA", config: { starCount: 9500, arms: 2, radius: 34, thickness: 4.8, rotation: .34, seed: 812 }, position: new THREE.Vector3(62, 16, -58), tilt: new THREE.Vector3(.58, .2, -.34), opacity: .8 },
+    { name: "NOVA_GALAXY_TRIANGULUM", config: { starCount: 6200, arms: 3, radius: 25, thickness: 3.2, rotation: .5, seed: 173 }, position: new THREE.Vector3(-68, -12, -42), tilt: new THREE.Vector3(-.72, .6, .18), opacity: .72 },
+    { name: "NOVA_GALAXY_SPIRAL_CLUSTER_A", config: { starCount: 5200, arms: 4, radius: 21, thickness: 2.8, rotation: .46, seed: 394 }, position: new THREE.Vector3(42, -30, 48), tilt: new THREE.Vector3(.3, -.8, .52), opacity: .68 },
+    { name: "NOVA_GALAXY_ELLIPTICAL_CLUSTER_B", config: { starCount: 4800, arms: 1, radius: 18, thickness: 7.5, rotation: .08, seed: 624 }, position: new THREE.Vector3(-38, 35, 72), tilt: new THREE.Vector3(1.05, .35, -.15), opacity: .62 },
+    { name: "NOVA_GALAXY_DISTANT_SPIRAL_C", config: { starCount: 7600, arms: 3, radius: 29, thickness: 3.6, rotation: .42, seed: 955 }, position: new THREE.Vector3(88, 8, 24), tilt: new THREE.Vector3(-.44, .7, .82), opacity: .7 }
+  ];
+  const galaxySystemsResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial }> = [];
+  for (const system of galaxySystems) {
+    const geometry = createGalaxyGeometry(system.config);
+    const material = new THREE.PointsMaterial({
+      vertexColors: true, size: .72, sizeAttenuation: true, transparent: true,
+      opacity: system.opacity, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const points = new THREE.Points(geometry, material);
+    points.name = system.name;
+    points.position.copy(system.position);
+    points.rotation.set(system.tilt.x, system.tilt.y, system.tilt.z);
+    group.add(points);
+    galaxySystemsResources.push({ geometry, material });
+  }
+  return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();for(const item of galaxySystemsResources){item.geometry.dispose();item.material.dispose();}}};
 }
