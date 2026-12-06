@@ -7,7 +7,7 @@ import { createNebulaGeometry } from "./NebulaParticleGeometry";
 import { createNebulaMaterial } from "./NebulaMaterial";
 import type { NebulaConfig } from "./NebulaConfig";
 
-export interface SceneVisualLayer { group:THREE.Group; dispose:()=>void; }
+export interface SceneVisualLayer { group:THREE.Group; update:(deltaSeconds:number)=>void; dispose:()=>void; }
 const GALAXY_CONFIG:GalaxyConfig={starCount:18000,arms:4,radius:190,thickness:18,rotation:.42,seed:271};
 
 export function createSceneVisualLayer():SceneVisualLayer {
@@ -35,7 +35,7 @@ export function createSceneVisualLayer():SceneVisualLayer {
     { name: "NOVA_GALAXY_ELLIPTICAL_CLUSTER_B", config: { starCount: 4800, arms: 1, radius: 18, thickness: 7.5, rotation: .08, seed: 624 }, position: new THREE.Vector3(-38, 35, 72), tilt: new THREE.Vector3(1.05, .35, -.15), opacity: .62 },
     { name: "NOVA_GALAXY_DISTANT_SPIRAL_C", config: { starCount: 7600, arms: 3, radius: 29, thickness: 3.6, rotation: .42, seed: 955 }, position: new THREE.Vector3(88, 8, 24), tilt: new THREE.Vector3(-.44, .7, .82), opacity: .7 }
   ];
-  const galaxySystemsResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial }> = [];
+  const galaxySystemsResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial; points: THREE.Points; baseRotation: THREE.Euler }> = [];
   for (const system of galaxySystems) {
     const geometry = createGalaxyGeometry(system.config);
     const material = new THREE.PointsMaterial({
@@ -47,7 +47,7 @@ export function createSceneVisualLayer():SceneVisualLayer {
     points.position.copy(system.position);
     points.rotation.set(system.tilt.x, system.tilt.y, system.tilt.z);
     group.add(points);
-    galaxySystemsResources.push({ geometry, material });
+    galaxySystemsResources.push({ geometry, material, points, baseRotation: points.rotation.clone() });
   }
   // Three-dimensional nebula clouds are layered in depth and tinted by region.
   const nebulaRegions: Array<{ name: string; config: NebulaConfig; position: THREE.Vector3; tint: THREE.Color }> = [
@@ -56,7 +56,7 @@ export function createSceneVisualLayer():SceneVisualLayer {
     { name: "NOVA_NEBULA_CARINA", config: { particleCount: 8400, extent: 28, opacity: .13, scale: 1, seed: 109 }, position: new THREE.Vector3(8, 28, 54), tint: new THREE.Color(0xffa45d) },
     { name: "NOVA_NEBULA_DEEP_FIELD", config: { particleCount: 5200, extent: 36, opacity: .1, scale: 1, seed: 147 }, position: new THREE.Vector3(-52, -24, 35), tint: new THREE.Color(0x9875ff) }
   ];
-  const nebulaResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial }> = [];
+  const nebulaResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial; points: THREE.Points; basePosition: THREE.Vector3; phase: number }> = [];
   for (const region of nebulaRegions) {
     const geometry = createNebulaGeometry(region.config);
     const material = createNebulaMaterial({ opacity: region.config.opacity, size: .9 });
@@ -66,7 +66,32 @@ export function createSceneVisualLayer():SceneVisualLayer {
     cloud.position.copy(region.position);
     cloud.rotation.set(.22, region.config.seed * .01, -.16);
     group.add(cloud);
-    nebulaResources.push({ geometry, material });
+    nebulaResources.push({ geometry, material, points: cloud, basePosition: cloud.position.clone(), phase: region.config.seed });
   }
-  return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();for(const item of galaxySystemsResources){item.geometry.dispose();item.material.dispose();}for(const item of nebulaResources){item.geometry.dispose();item.material.dispose();}}};
+  let elapsed = 0;
+  return {
+    group,
+    update: (deltaSeconds) => {
+      if (!Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return;
+      elapsed += Math.min(deltaSeconds, .1);
+      galaxy.rotation.y += deltaSeconds * .0012;
+      for (let i = 0; i < galaxySystemsResources.length; i++) {
+        const item = galaxySystemsResources[i];
+        item.points.rotation.y = item.baseRotation.y + elapsed * (.0015 + i * .00025);
+        item.points.rotation.z = item.baseRotation.z + Math.sin(elapsed * .018 + i) * .006;
+      }
+      for (const item of nebulaResources) {
+        const t = elapsed * .025 + item.phase;
+        item.points.position.x = item.basePosition.x + Math.sin(t) * .7;
+        item.points.position.y = item.basePosition.y + Math.cos(t * .7) * .45;
+        item.points.rotation.y += deltaSeconds * .0007;
+      }
+      stars.rotation.y += deltaSeconds * .00008;
+    },
+    dispose: () => {
+      starsGeometry.dispose(); galaxyGeometry.dispose(); stars.material.dispose(); galaxyMaterial.dispose();
+      for (const item of galaxySystemsResources) { item.geometry.dispose(); item.material.dispose(); }
+      for (const item of nebulaResources) { item.geometry.dispose(); item.material.dispose(); }
+    }
+  };
 }
