@@ -1,0 +1,4 @@
+export interface ExternalDataPolicy { allowRemoteCatalogs:boolean; allowedHosts:readonly string[]; maxResponseBytes:number; timeoutMs:number; }
+export const DEFAULT_EXTERNAL_DATA_POLICY:ExternalDataPolicy={allowRemoteCatalogs:false,allowedHosts:[],maxResponseBytes:5*1024*1024,timeoutMs:10000};
+export function hostAllowed(host:string,p:ExternalDataPolicy):boolean { return p.allowRemoteCatalogs&&p.allowedHosts.some(x=>x.toLowerCase()===host.toLowerCase()); }
+export function validResponseSize(bytes:number,p=DEFAULT_EXTERNAL_DATA_POLICY):boolean { return Number.isFinite(bytes)&&bytes>=0&&bytes<=p.maxResponseBytes; }
