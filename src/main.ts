@@ -170,4 +170,6 @@ window.addEventListener("keydown", (event) => {
   }
 });
 engine.start();
+const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
+if (startupOverlay) { startupOverlay.dataset.ready = "true"; startupOverlay.remove(); }
 window.addEventListener("beforeunload", () => { engine.dispose(); solarSystem.dispose(); }, { once: true });
