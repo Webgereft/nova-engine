@@ -85,7 +85,8 @@ for (const entry of entries) {
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     selectBody(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
-    if (body) focusBody(body.mesh, body.definition.radius);\n    else focusBody(solarSystem.sun, 2.8);
+    if (body) focusBody(body.mesh, body.definition.radius);
+    else focusBody(solarSystem.sun, 2.8);
   });
   list.appendChild(button);
 }
@@ -114,7 +115,8 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
-    if (body) focusBody(body.mesh, body.definition.radius);\n    else focusBody(solarSystem.sun, 2.8);
+    if (body) focusBody(body.mesh, body.definition.radius);
+    else focusBody(solarSystem.sun, 2.8);
   }
 });
 
