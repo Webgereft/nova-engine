@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
-import { SolarSystem } from "./astronomy/SolarSystem";\nimport { createEarthSunDemo } from "./physics/createEarthSunDemo";\nimport { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";\nimport { CosmicClock } from "./time/CosmicClock";
+import { SolarSystem } from "./astronomy/SolarSystem";
+import { createEarthSunDemo } from "./physics/createEarthSunDemo";
+import { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";
+import { CosmicClock } from "./time/CosmicClock";
 import "./styles/main.css";
 
 const host = document.querySelector<HTMLElement>("#viewport");
@@ -19,12 +22,23 @@ const engine = new Engine();
 const view = new Renderer(host);
 const solarSystem = new SolarSystem();
 view.scene.add(solarSystem.group);
+const physics = new PhysicsRenderBridge(createEarthSunDemo(), solarSystem);
+const cosmicClock = new CosmicClock();
 let timeScale = 1;
 let paused = false;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-engine.add({ update(delta) { cosmicClock.setSpeed(timeScale); if (!paused) { cosmicClock.update(delta); solarSystem.update(delta, timeScale); physics.update(delta, timeScale); } } });
+engine.add({
+  update(delta) {
+    cosmicClock.setSpeed(timeScale);
+    if (!paused) {
+      cosmicClock.update(delta);
+      solarSystem.update(delta, timeScale);
+      physics.update(delta, timeScale);
+    }
+  }
+});
 engine.add(view);
 
 function showBody(name: string, type: string, description: string, symbol: string): void {
@@ -50,6 +64,7 @@ for (const entry of entries) {
 
 view.renderer.domElement.addEventListener("pointerdown", (event) => {
   const rect = view.renderer.domElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, view.camera);
@@ -65,7 +80,9 @@ pauseButton.addEventListener("click", () => {
   pauseButton.classList.toggle("primary", !paused);
 });
 resetButton.addEventListener("click", () => {
-  solarSystem.reset();\n  physics.reset();\n  cosmicClock.reset();
+  solarSystem.reset();
+  physics.reset();
+  cosmicClock.reset();
   view.controls.target.set(0, 0, 0);
   view.camera.position.set(0, 48, 88);
   view.controls.update();
