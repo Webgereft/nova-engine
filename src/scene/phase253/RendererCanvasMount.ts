@@ -1,0 +1,2 @@
+export interface CanvasMountOptions { host:HTMLElement; canvas:HTMLCanvasElement; replaceExisting?:boolean; }
+export function mountRendererCanvas(o:CanvasMountOptions):void {const host=o.host;if(o.replaceExisting)host.querySelectorAll("canvas").forEach(c=>{if(c!==o.canvas)c.remove();});if(o.canvas.parentElement!==host)host.appendChild(o.canvas);o.canvas.style.display="block";o.canvas.style.width="100%";o.canvas.style.height="100%";o.canvas.style.minHeight="240px";}
