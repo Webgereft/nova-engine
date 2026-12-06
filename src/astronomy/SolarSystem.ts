@@ -291,7 +291,8 @@ export class SolarSystem {
         }
       }
     });
-    solarTextureTargets.clear();\n    geometries.forEach((geometry) => geometry.dispose());
+    solarTextureTargets.clear();
+    geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
     textures.forEach((texture) => texture.dispose());
   }
