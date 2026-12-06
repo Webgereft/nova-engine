@@ -1,0 +1,1 @@
+export function observeCanvasHost(host:HTMLElement,onResize:()=>void):()=>void {const observer=new ResizeObserver(onResize);observer.observe(host);return()=>observer.disconnect();}
