@@ -104,6 +104,18 @@ export class Renderer implements EngineModule {
 
   update(deltaSeconds: number): void {
     this.backgroundVisuals.update(deltaSeconds);
+    const direction = new THREE.Vector3(
+      (this.pressedKeys.has("d") ? 1 : 0) - (this.pressedKeys.has("a") ? 1 : 0),
+      (this.pressedKeys.has("e") ? 1 : 0) - (this.pressedKeys.has("q") ? 1 : 0),
+      (this.pressedKeys.has("s") ? 1 : 0) - (this.pressedKeys.has("w") ? 1 : 0)
+    );
+    if (direction.lengthSq() > 0) {
+      direction.normalize().applyQuaternion(this.camera.quaternion);
+      const speed = Math.max(.5, this.camera.position.distanceTo(this.controls.target) * .55) * Math.min(deltaSeconds, .05);
+      direction.multiplyScalar(speed);
+      this.camera.position.add(direction);
+      this.controls.target.add(direction);
+    }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.frames++;
