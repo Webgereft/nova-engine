@@ -17,13 +17,32 @@ export class Renderer implements EngineModule {
     this.host = host;
     this.scene.background = new THREE.Color(0x050816);
     this.camera.position.set(0, 48, 88);
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    try {
+      this.renderer = new THREE.WebGLRenderer({
+        antialias: window.matchMedia("(max-width: 700px)").matches ? false : true,
+        powerPreference: "high-performance"
+      });
+    } catch (error) {
+      host.innerHTML = '<div class="engine-error" role="alert"><strong>3D rendering unavailable</strong><p>Your browser or device could not start WebGL. Try enabling hardware acceleration or opening NOVA ENGINE in a modern browser.</p></div>';
+      throw new Error("NOVA ENGINE could not initialize WebGL.", { cause: error });
+    }
+    const mobile = window.matchMedia("(max-width: 700px)").matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
     this.renderer.setSize(host.clientWidth, host.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     host.appendChild(this.renderer.domElement);
+    this.renderer.domElement.setAttribute("aria-label", "Interactive 3D solar system. Drag to rotate and pinch or scroll to zoom.");
+    this.renderer.domElement.setAttribute("role", "img");
+    this.renderer.domElement.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      const notice = document.createElement("div");
+      notice.className = "engine-error";
+      notice.setAttribute("role", "alert");
+      notice.innerHTML = "<strong>Graphics context paused</strong><p>Switch back to this tab or reload the page to restore the 3D scene.</p>";
+      this.host.appendChild(notice);
+    });
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = .06;
