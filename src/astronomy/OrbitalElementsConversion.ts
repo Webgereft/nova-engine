@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { OrbitalElements } from "./OrbitalElements";
 
 export interface CartesianState { position: THREE.Vector3; velocity: THREE.Vector3; }
 export interface ElementInput { semiMajorAxis: number; eccentricity: number; inclination: number; ascendingNode: number; argumentOfPeriapsis: number; trueAnomaly: number; gravitationalParameter: number; }
