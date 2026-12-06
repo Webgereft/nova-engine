@@ -214,6 +214,8 @@ export class SolarSystem {
       metalness: 0
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 96, 64), material);
+    // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
+    solarTextureTargets.set(definition.name, mesh);
     mesh.position.x = definition.orbitRadius;
     mesh.name = definition.name;
     pivot.add(mesh);
