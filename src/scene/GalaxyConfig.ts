@@ -1,0 +1,3 @@
+export interface GalaxyConfig { starCount:number; arms:number; radius:number; thickness:number; rotation:number; seed:number; }
+export const DEFAULT_GALAXY_CONFIG:GalaxyConfig={starCount:65000,arms:4,radius:900,thickness:70,rotation:0.45,seed:17};
+export function validGalaxyConfig(c:GalaxyConfig):boolean{return Number.isInteger(c.starCount)&&c.starCount>=0&&c.starCount<=1000000&&Number.isInteger(c.arms)&&c.arms>=1&&c.arms<=12&&c.radius>0&&c.thickness>0&&Number.isFinite(c.rotation)&&Number.isFinite(c.seed);}
