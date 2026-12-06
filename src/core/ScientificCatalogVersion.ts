@@ -1,0 +1,3 @@
+export interface CatalogVersion { id:string; version:string; epoch:string; updatedAt:string; sourceIds:readonly string[]; }
+export function catalogVersionValid(v:CatalogVersion):boolean { return !!v.id.trim()&&/^\d+\.\d+(\.\d+)?$/.test(v.version)&&!Number.isNaN(Date.parse(v.epoch))&&!Number.isNaN(Date.parse(v.updatedAt))&&v.sourceIds.length>0; }
+export function catalogNeedsRefresh(v:CatalogVersion,latestVersion:string):boolean { return v.version!==latestVersion; }
