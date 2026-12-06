@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface OrbitLineOptions { radius:number; segments?:number; color?:THREE.ColorRepresentation; opacity?:number; }
+export function createCircularOrbitLine(o:OrbitLineOptions):THREE.Line {const n=Math.max(8,Math.floor(o.segments??256)),points:THREE.Vector3[]=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;points.push(new THREE.Vector3(Math.cos(a)*o.radius,0,Math.sin(a)*o.radius));}const g=new THREE.BufferGeometry().setFromPoints(points);const m=new THREE.LineBasicMaterial({color:o.color??0x78a9ff,transparent:true,opacity:o.opacity??.35});return new THREE.Line(g,m);}
