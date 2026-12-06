@@ -39,7 +39,7 @@ function smoothNoise(x: number, y: number): number {
 }
 
 function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
-  const width = 512, height = 256;
+  const width = 1024, height = 512;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext("2d");
@@ -51,16 +51,16 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
     const latitude = y / height;
     for (let x = 0; x < width; x++) {
       const u = x / width;
-      const n = smoothNoise(u * 18, latitude * 9) * .65 + smoothNoise(u * 39, latitude * 21) * .35;
+      const broad = smoothNoise(u * 7, latitude * 5);\n      const medium = smoothNoise(u * 19, latitude * 13);\n      const fine = smoothNoise(u * 47, latitude * 31);\n      const n = broad * .52 + medium * .31 + fine * .17;
       let r = base.r, g = base.g, b = base.b;
       if (name === "Earth") {
         const polar = Math.abs(latitude - .5);
-        const land = n + .16 * Math.sin(u * 31 + latitude * 13) > .53;
+        const warped = n + (smoothNoise(u * 11 + 4, latitude * 8 + 2) - .5) * .22;\n        const land = warped > .51;
         if (polar > .43) { r = .82; g = .88; b = .94; }
         else if (land) { r = .18 + n * .12; g = .28 + n * .24; b = .12 + n * .08; }
         else { r = .025; g = .13 + n * .13; b = .34 + n * .22; }
       } else if (gas) {
-        const bands = .78 + .22 * Math.sin(latitude * Math.PI * 2 * (name === "Jupiter" ? 22 : 14) + n * 3);
+        const bandWarp = (smoothNoise(u * 12, latitude * 35) - .5) * .12;\n        const bands = .68 + .32 * Math.sin((latitude + bandWarp) * Math.PI * 2 * (name === "Jupiter" ? 25 : 17) + n * 4);
         const storm = name === "Jupiter" && Math.pow((u - .72) / .075, 2) + Math.pow((latitude - .56) / .035, 2) < 1;
         r *= bands; g *= bands; b *= bands;
         if (storm) { r *= 1.25; g *= .72; b *= .55; }
@@ -79,7 +79,7 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -92,7 +92,7 @@ function makeEarthCloudTexture(): THREE.CanvasTexture {
   const image = context.createImageData(width, height);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const n = smoothNoise(x / 13, y / 9) * .7 + smoothNoise(x / 31, y / 21) * .3;
-    const alpha = n > .58 ? Math.round(THREE.MathUtils.clamp((n - .58) * 430, 0, 150)) : 0;
+    const threshold = .55 + smoothNoise(x / 39, y / 28) * .08;\n    const alpha = n > threshold ? Math.round(THREE.MathUtils.clamp((n - threshold) * 520, 0, 190)) : 0;
     const i = (y * width + x) * 4;
     image.data[i] = 245; image.data[i + 1] = 249; image.data[i + 2] = 255; image.data[i + 3] = alpha;
   }
@@ -145,7 +145,7 @@ export class SolarSystem {
   constructor() {
     this.sun = new THREE.Mesh(
       new THREE.SphereGeometry(2.8, 64, 48),
-      new THREE.MeshBasicMaterial({ color: 0xffc45c })
+      new THREE.MeshBasicMaterial({ color: 0xffb94d })
     );
     this.sun.name = "Sun";
     this.group.add(this.sun);
@@ -165,10 +165,10 @@ export class SolarSystem {
     const material = new THREE.MeshStandardMaterial({
       map: makePlanetTexture(definition.name, definition.color),
       color: 0xffffff,
-      roughness: definition.name === "Venus" ? .92 : .78,
+      roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
     });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 64, 48), material);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 96, 64), material);
     mesh.position.x = definition.orbitRadius;
     mesh.name = definition.name;
     pivot.add(mesh);
