@@ -1,0 +1,3 @@
+export interface RenderFallback { title:string; message:string; retryLabel:string; }
+export const DEFAULT_RENDER_FALLBACK:RenderFallback={title:"3D view unavailable",message:"This browser or device could not start the graphics view. The rest of the astronomy site can still be used.",retryLabel:"Try again"};
+export function renderFallbackVisible(state:"ready"|"failed"|"unsupported"|"loading"):boolean{return state==="failed"||state==="unsupported";}
