@@ -18,7 +18,10 @@ const simTime = document.querySelector<HTMLElement>("#sim-time");
 const simState = document.querySelector<HTMLElement>("#sim-state");
 const bodySearch = document.querySelector<HTMLInputElement>("#body-search");
 const bodyEmpty = document.querySelector<HTMLElement>("#body-empty");
-if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty) {
+const zoomIn = document.querySelector<HTMLButtonElement>("#zoom-in");
+const zoomOut = document.querySelector<HTMLButtonElement>("#zoom-out");
+const zoomHome = document.querySelector<HTMLButtonElement>("#zoom-home");
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty || !zoomIn || !zoomOut || !zoomHome) {
   throw new Error("NOVA ENGINE: required application elements are missing.");
 }
 
@@ -124,6 +127,21 @@ resetButton.addEventListener("click", () => {
 speedInput.addEventListener("input", () => {
   timeScale = Number(speedInput.value);
   speedValue.textContent = `${timeScale.toFixed(1)}×`;
+});
+const zoomCamera = (factor: number): void => {
+  const offset = view.camera.position.clone().sub(view.controls.target);
+  offset.multiplyScalar(factor);
+  const distance = offset.length();
+  if (distance < view.controls.minDistance || distance > view.controls.maxDistance) return;
+  view.camera.position.copy(view.controls.target).add(offset);
+  view.controls.update();
+};
+zoomIn.addEventListener("click", () => zoomCamera(0.8));
+zoomOut.addEventListener("click", () => zoomCamera(1.25));
+zoomHome.addEventListener("click", () => {
+  view.controls.target.set(0, 0, 0);
+  view.camera.position.set(0, 48, 88);
+  view.controls.update();
 });
 engine.start();
 window.addEventListener("beforeunload", () => { engine.dispose(); solarSystem.dispose(); }, { once: true });
