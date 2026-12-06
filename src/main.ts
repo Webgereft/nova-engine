@@ -105,6 +105,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
+    if (body) view.controls.target.copy(body.mesh.getWorldPosition(new THREE.Vector3()));
   }
 });
 
