@@ -1,0 +1,3 @@
+export interface SceneDataBoundary { maxBodies:number; maxLabels:number; maxOrbitPoints:number; }
+export function clampSceneDataCounts(counts:{bodies:number;labels:number;orbitPoints:number},limits:SceneDataBoundary):typeof counts { return {bodies:Math.max(0,Math.min(limits.maxBodies,Math.floor(counts.bodies))),labels:Math.max(0,Math.min(limits.maxLabels,Math.floor(counts.labels))),orbitPoints:Math.max(0,Math.min(limits.maxOrbitPoints,Math.floor(counts.orbitPoints)))}; }
+export function sceneDataWithinBoundary(counts:{bodies:number;labels:number;orbitPoints:number},limits:SceneDataBoundary):boolean { return counts.bodies<=limits.maxBodies&&counts.labels<=limits.maxLabels&&counts.orbitPoints<=limits.maxOrbitPoints; }
