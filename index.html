@@ -29,7 +29,7 @@
         <input id="speed" type="range" min="0" max="8" step="0.5" value="1" />
         <div class="speed-ends"><span id="sim-state">RUNNING</span><span>8×</span></div><div class="sim-clock"><span>SIMULATION CLOCK</span><strong id="sim-time">T+ 0y 0d 00:00:00</strong></div>
         <div class="divider"></div><div class="control-title">CELESTIAL BODIES</div>
-        <div id="body-list" class="body-list"></div>
+        <label class="body-search-label" for="body-search">FIND A BODY</label><input id="body-search" class="body-search" type="search" placeholder="Search planets…" autocomplete="off" /><div id="body-list" class="body-list"></div><div id="body-empty" class="body-empty" hidden>No matching celestial bodies.</div>
         <footer class="panel-footer">NOVA ENGINE <span>v0.1.0</span></footer>
       </aside>
     </main>
