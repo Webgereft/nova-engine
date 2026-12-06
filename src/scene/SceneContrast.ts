@@ -1,0 +1,4 @@
+import * as THREE from "three";
+export interface SceneContrastConfig { background:number; starOpacity:number; galaxyOpacity:number; orbitOpacity:number; }
+export const DEFAULT_SCENE_CONTRAST:SceneContrastConfig={background:0x050816,starOpacity:.8,galaxyOpacity:.32,orbitOpacity:.72};
+export function applySceneContrast(scene:THREE.Scene,c:SceneContrastConfig=DEFAULT_SCENE_CONTRAST):void{scene.background=new THREE.Color(c.background);scene.traverse(o=>{if(o instanceof THREE.Points){const m=o.material;if(Array.isArray(m))m.forEach(x=>{if("opacity"in x)x.opacity=o.name.includes("GALAXY")?c.galaxyOpacity:c.starOpacity;});else if("opacity"in m)m.opacity=o.name.includes("GALAXY")?c.galaxyOpacity:c.starOpacity;}});}
