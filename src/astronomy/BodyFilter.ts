@@ -1,5 +1,6 @@
 import { BodyRegistry } from "./BodyRegistry";
-import { CelestialBody, BodyKind } from "./CelestialBody";
+import { CelestialBody } from "./CelestialBody";
+import type { BodyKind } from "./CelestialBody";
 
 export function findBodiesByName(registry: BodyRegistry, query: string): CelestialBody[] {
   const q = query.trim().toLocaleLowerCase();
