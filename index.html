@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050816" />
+  <meta name="description" content="NOVA ENGINE — a real-time 3D astronomy engine." />
+  <title>NOVA ENGINE — COSMOS INFINITY</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">✦</span><span>NOVA <b>ENGINE</b><small>POWERING COSMOS INFINITY</small></span></a>
+      <div class="top-status"><span class="status-dot"></span> ENGINE ONLINE</div>
+    </header>
+    <main class="workspace">
+      <section class="scene-wrap">
+        <div id="viewport" aria-label="Interactive 3D solar system"></div>
+        <div class="scene-label"><span>LIVE SIMULATION</span><strong>SOLAR SYSTEM</strong><small>DRAG TO ORBIT · SCROLL TO ZOOM</small></div>
+        <div class="legend"><span><i class="sun-dot"></i> Star</span><span><i class="planet-dot"></i> Planet</span><span><i class="orbit-dot"></i> Orbit path</span></div>
+      </section>
+      <aside class="panel">
+        <div class="panel-heading"><span>OBJECT INSPECTOR</span><span class="tiny-chip">NOVA / 001</span></div>
+        <div id="object-info" class="object-info"><div class="object-symbol">☉</div><h1>Solar System</h1><p>Select a celestial body in the scene to inspect it.</p></div>
+        <div class="divider"></div>
+        <div class="control-title">SIMULATION CONTROL</div>
+        <div class="button-row"><button id="pause-btn" class="control-btn primary">Ⅱ Pause</button><button id="reset-btn" class="control-btn">↺ Reset</button></div>
+        <label class="speed-label" for="speed">TIME SCALE <strong id="speed-value">1.0×</strong></label>
+        <input id="speed" type="range" min="0" max="8" step="0.5" value="1" />
+        <div class="speed-ends"><span>PAUSED</span><span>8×</span></div>
+        <div class="divider"></div><div class="control-title">CELESTIAL BODIES</div>
+        <div id="body-list" class="body-list"></div>
+        <footer class="panel-footer">NOVA ENGINE <span>v0.1.0</span></footer>
+      </aside>
+    </main>
+    <div class="bottomline"><span>THREE.JS RENDERER</span><span id="fps">FPS --</span><span>LOCAL SIMULATION · NOT TO SCALE</span></div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
