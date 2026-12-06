@@ -1,0 +1,3 @@
+export interface SceneClock { elapsedSeconds:number; timeScale:number; paused:boolean; }
+export function advanceSceneClock(c:SceneClock,deltaSeconds:number):SceneClock{if(c.paused||!Number.isFinite(deltaSeconds)||deltaSeconds<0)return{...c};return{...c,elapsedSeconds:c.elapsedSeconds+deltaSeconds*c.timeScale};}
+export function setSceneTimeScale(c:SceneClock,scale:number):SceneClock{return Number.isFinite(scale)?{...c,timeScale:Math.max(-1000,Math.min(1000,scale))}:{...c};}
