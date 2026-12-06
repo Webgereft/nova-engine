@@ -1,4 +1,4 @@
-import{CelestialObject}from"./CelestialObject";
+import type {CelestialObject}from"./CelestialObject";
 export class ObjectCatalog{
  private objects=new Map<string,CelestialObject>();
  add(o:CelestialObject):void{if(this.objects.has(o.id))throw new Error("Duplicate catalog id: "+o.id);this.objects.set(o.id,{...o});}
