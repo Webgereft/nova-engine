@@ -23,3 +23,5 @@ button,input{font:inherit}#app{min-height:100vh;display:flex;flex-direction:colu
 .object-stats{display:grid;grid-template-columns:1fr;gap:7px;margin-top:16px}.object-stats div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border:1px solid #1e2c49;background:#0b142a;border-radius:5px}.object-stats span{font:8px 'DM Mono',monospace;color:#7185a8;letter-spacing:.08em}.object-stats strong{font:10px 'DM Mono',monospace;color:#a8ceff;text-align:right}
 
 .body-item.selected{background:#142747;border-color:#315783;color:#edf5ff}.body-item.selected .body-icon{color:#8ed2ff;text-shadow:0 0 10px #4c9fff}.body-item:focus-visible,.control-btn:focus-visible{outline:2px solid #82bdff;outline-offset:2px}
+
+.sim-clock{display:flex;flex-direction:column;gap:7px;margin:15px 0 19px;padding:11px 10px;border:1px solid #1e2c49;background:#0b142a;border-radius:6px}.sim-clock span{font:8px 'DM Mono',monospace;color:#7185a8;letter-spacing:.1em}.sim-clock strong{font:11px 'DM Mono',monospace;color:#9bd0ff}
