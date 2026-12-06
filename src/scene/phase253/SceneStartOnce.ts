@@ -1,0 +1,2 @@
+export function createStartOnce(start:()=>void):()=>boolean {let started=false;return()=>{if(started)return false;started=true;start();return true;};}
+export function resetStartOnce(reset:()=>void):()=>void{return()=>reset();}
