@@ -1,0 +1,3 @@
+export interface SceneGraphNode { id:string; parentId?:string; visible:boolean; order:number; }
+export function sortSceneGraph(nodes:readonly SceneGraphNode[]):SceneGraphNode[]{return [...nodes].sort((a,b)=>a.order-b.order);}
+export function findOrphanNodes(nodes:readonly SceneGraphNode[]):string[]{const ids=new Set(nodes.map(n=>n.id));return nodes.filter(n=>n.parentId&&!ids.has(n.parentId)).map(n=>n.id);}
