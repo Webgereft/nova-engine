@@ -1,0 +1,4 @@
+export interface ScientificQuantity { value:number; unit:string; uncertainty?:number; source?:string; }
+export interface ScientificBodyRecord { id:string; name:string; kind:string; mass?:ScientificQuantity; radius?:ScientificQuantity; distance?:ScientificQuantity; epoch?:string; }
+export function validateQuantity(q:ScientificQuantity):boolean { return Number.isFinite(q.value)&&q.unit.trim().length>0&&(q.uncertainty===undefined||Number.isFinite(q.uncertainty)&&q.uncertainty>=0); }
+export function validateBodyRecord(b:ScientificBodyRecord):string[] { const errors:string[]=[]; if(!b.id.trim())errors.push("Missing id"); if(!b.name.trim())errors.push("Missing name"); for(const [key,q] of [["mass",b.mass],["radius",b.radius],["distance",b.distance]] as const)if(q&&!validateQuantity(q))errors.push("Invalid "+key); return errors; }
