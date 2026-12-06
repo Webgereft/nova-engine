@@ -18,7 +18,8 @@ export function createSceneVisualLayer():SceneVisualLayer {
   const galaxyMaterial=new THREE.PointsMaterial({vertexColors:true,size:.95,sizeAttenuation:true,transparent:true,opacity:.52,blending:THREE.AdditiveBlending,depthWrite:false});
   const galaxy=new THREE.Points(galaxyGeometry,galaxyMaterial);
   galaxy.name="NOVA_PROCEDURAL_GALAXY";
-  galaxy.rotation.x=-.12;\n  galaxy.rotation.z=.18;
+  galaxy.rotation.x=-.12;
+  galaxy.rotation.z=.18;
   galaxy.position.set(0,-10,-34);
   group.add(galaxy);
   return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();}};
