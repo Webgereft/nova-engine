@@ -3,6 +3,9 @@ import { createGalaxyGeometry } from "./ProceduralGalaxy";
 import { createStarfieldGeometry } from "./ProceduralStarfield";
 import { DEFAULT_STARFIELD } from "./StarfieldConfig";
 import type { GalaxyConfig } from "./GalaxyConfig";
+import { createNebulaGeometry } from "./NebulaParticleGeometry";
+import { createNebulaMaterial } from "./NebulaMaterial";
+import type { NebulaConfig } from "./NebulaConfig";
 
 export interface SceneVisualLayer { group:THREE.Group; dispose:()=>void; }
 const GALAXY_CONFIG:GalaxyConfig={starCount:18000,arms:4,radius:190,thickness:18,rotation:.42,seed:271};
@@ -46,5 +49,24 @@ export function createSceneVisualLayer():SceneVisualLayer {
     group.add(points);
     galaxySystemsResources.push({ geometry, material });
   }
-  return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();for(const item of galaxySystemsResources){item.geometry.dispose();item.material.dispose();}}};
+  // Three-dimensional nebula clouds are layered in depth and tinted by region.
+  const nebulaRegions: Array<{ name: string; config: NebulaConfig; position: THREE.Vector3; tint: THREE.Color }> = [
+    { name: "NOVA_NEBULA_ORION", config: { particleCount: 7600, extent: 24, opacity: .14, scale: 1, seed: 33 }, position: new THREE.Vector3(-26, 12, -48), tint: new THREE.Color(0xff6a9a) },
+    { name: "NOVA_NEBULA_EAGLE", config: { particleCount: 6800, extent: 30, opacity: .12, scale: 1, seed: 71 }, position: new THREE.Vector3(35, -18, -62), tint: new THREE.Color(0x5d9dff) },
+    { name: "NOVA_NEBULA_CARINA", config: { particleCount: 8400, extent: 28, opacity: .13, scale: 1, seed: 109 }, position: new THREE.Vector3(8, 28, 54), tint: new THREE.Color(0xffa45d) },
+    { name: "NOVA_NEBULA_DEEP_FIELD", config: { particleCount: 5200, extent: 36, opacity: .1, scale: 1, seed: 147 }, position: new THREE.Vector3(-52, -24, 35), tint: new THREE.Color(0x9875ff) }
+  ];
+  const nebulaResources: Array<{ geometry: THREE.BufferGeometry; material: THREE.PointsMaterial }> = [];
+  for (const region of nebulaRegions) {
+    const geometry = createNebulaGeometry(region.config);
+    const material = createNebulaMaterial({ opacity: region.config.opacity, size: .9 });
+    material.color.copy(region.tint);
+    const cloud = new THREE.Points(geometry, material);
+    cloud.name = region.name;
+    cloud.position.copy(region.position);
+    cloud.rotation.set(.22, region.config.seed * .01, -.16);
+    group.add(cloud);
+    nebulaResources.push({ geometry, material });
+  }
+  return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();for(const item of galaxySystemsResources){item.geometry.dispose();item.material.dispose();}for(const item of nebulaResources){item.geometry.dispose();item.material.dispose();}}};
 }
