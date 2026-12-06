@@ -1,0 +1,3 @@
+export interface NebulaConfig { particleCount:number; extent:number; opacity:number; scale:number; seed:number; }
+export const DEFAULT_NEBULA_CONFIG:NebulaConfig={particleCount:18000,extent:500,opacity:0.22,scale:1,seed:9};
+export function validNebulaConfig(c:NebulaConfig):boolean{return Number.isInteger(c.particleCount)&&c.particleCount>=0&&c.particleCount<=300000&&c.extent>0&&c.opacity>=0&&c.opacity<=1&&c.scale>0&&Number.isFinite(c.seed);}
