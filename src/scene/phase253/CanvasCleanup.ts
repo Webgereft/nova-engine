@@ -1,0 +1,2 @@
+export function clearCanvasHost(host:HTMLElement,keepCanvas?:HTMLCanvasElement):void {for(const child of Array.from(host.children)){if(child!==keepCanvas)child.remove();}}
+export function removeRendererCanvas(canvas:HTMLCanvasElement):void{canvas.remove();}
