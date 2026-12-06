@@ -1,0 +1,3 @@
+export interface StarfieldConfig { count:number; radius:number; seed:number; colorVariation:number; twinkle:boolean; }
+export const DEFAULT_STARFIELD:StarfieldConfig={count:2400,radius:1800,seed:42,colorVariation:0.35,twinkle:true};
+export function validStarfieldConfig(c:StarfieldConfig):boolean{return Number.isInteger(c.count)&&c.count>=0&&c.count<=500000&&Number.isFinite(c.radius)&&c.radius>0&&Number.isFinite(c.seed)&&c.colorVariation>=0&&c.colorVariation<=1;}
