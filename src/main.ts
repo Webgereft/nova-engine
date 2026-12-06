@@ -28,7 +28,6 @@ let timeScale = 1;
 let paused = false;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-let selectedName = "Solar System";
 
 engine.add({
   update(delta) {
@@ -43,7 +42,6 @@ engine.add({
 engine.add(view);
 
 function selectBody(name: string): void {
-  selectedName = name;
   list.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
     const active = button.dataset.bodyName === name;
     button.classList.toggle("selected", active);
