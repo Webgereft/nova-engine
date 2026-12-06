@@ -1,0 +1,3 @@
+export interface ShaderVariant { materialId:string; featureFlags:readonly string[]; priority:"critical"|"normal"|"optional"; }
+export function orderedShaderVariants(items:readonly ShaderVariant[]):ShaderVariant[] { const rank={critical:0,normal:1,optional:2}; return [...items].sort((a,b)=>rank[a.priority]-rank[b.priority]); }
+export function uniqueShaderVariants(items:readonly ShaderVariant[]):ShaderVariant[] { const seen=new Set<string>(); return items.filter(x=>{const key=x.materialId+"|"+[...x.featureFlags].sort().join(",");if(seen.has(key))return false;seen.add(key);return true;}); }
