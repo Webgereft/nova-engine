@@ -1,0 +1,3 @@
+export function resolveAssetPath(baseUrl:string,path:string):string { const base=baseUrl.endsWith("/")?baseUrl:baseUrl+"/"; const clean=path.replace(/^\/+/,""); return base+clean; }
+export function isPathTraversal(path:string):boolean { return path.split(/[\\/]/).some(part=>part===".."||part==="."); }
+export function safeResolveAssetPath(baseUrl:string,path:string):string|undefined { return isPathTraversal(path)?undefined:resolveAssetPath(baseUrl,path); }
