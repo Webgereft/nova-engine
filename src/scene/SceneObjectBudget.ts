@@ -1,0 +1,3 @@
+export interface SceneObjectBudget { planets:number; labels:number; starParticles:number; galaxyParticles:number; nebulaParticles:number; }
+export function totalSceneParticles(b:SceneObjectBudget):number{return Math.max(0,b.starParticles)+Math.max(0,b.galaxyParticles)+Math.max(0,b.nebulaParticles);}
+export function clampSceneBudget(b:SceneObjectBudget,maxParticles:number):SceneObjectBudget {const total=totalSceneParticles(b);if(total<=maxParticles)return {...b};const scale=Math.max(0,maxParticles)/Math.max(1,total);return {...b,starParticles:Math.floor(b.starParticles*scale),galaxyParticles:Math.floor(b.galaxyParticles*scale),nebulaParticles:Math.floor(b.nebulaParticles*scale)};}
