@@ -1,0 +1,2 @@
+export function canvasVisible(host:HTMLElement):boolean{const r=host.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<window.innerHeight&&r.left<window.innerWidth;}
+export function setCanvasVisibility(canvas:HTMLCanvasElement,visible:boolean):void{canvas.style.visibility=visible?"visible":"hidden";}
