@@ -5,6 +5,6 @@ export function captureCamera(camera:THREE.Camera,target:THREE.Vector3):CameraBo
 }
 export function restoreCamera(camera:THREE.Camera,target:THREE.Vector3,bookmark:CameraBookmark):void{
  camera.position.set(...bookmark.position);target.set(...bookmark.target);
- if("zoom" in camera&&(camera as THREE.PerspectiveCamera).zoom!==bookmark.zoom){(camera as THREE.PerspectiveCamera).zoom=bookmark.zoom;camera.updateProjectionMatrix();}
+ if("zoom" in camera&&(camera as THREE.PerspectiveCamera).zoom!==bookmark.zoom){(camera as THREE.PerspectiveCamera).zoom=bookmark.zoom;(camera as THREE.PerspectiveCamera).updateProjectionMatrix();}
  camera.lookAt(target);
 }
