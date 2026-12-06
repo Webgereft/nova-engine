@@ -97,7 +97,8 @@ function makeEarthCloudTexture(): THREE.CanvasTexture {
   const image = context.createImageData(width, height);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const n = smoothNoise(x / 13, y / 9) * .7 + smoothNoise(x / 31, y / 21) * .3;
-    const threshold = .55 + smoothNoise(x / 39, y / 28) * .08;\n    const alpha = n > threshold ? Math.round(THREE.MathUtils.clamp((n - threshold) * 520, 0, 190)) : 0;
+    const threshold = .55 + smoothNoise(x / 39, y / 28) * .08;
+    const alpha = n > threshold ? Math.round(THREE.MathUtils.clamp((n - threshold) * 520, 0, 190)) : 0;
     const i = (y * width + x) * 4;
     image.data[i] = 245; image.data[i + 1] = 249; image.data[i + 2] = 255; image.data[i + 3] = alpha;
   }
