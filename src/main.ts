@@ -16,7 +16,9 @@ const speedInput = document.querySelector<HTMLInputElement>("#speed");
 const speedValue = document.querySelector<HTMLElement>("#speed-value");
 const simTime = document.querySelector<HTMLElement>("#sim-time");
 const simState = document.querySelector<HTMLElement>("#sim-state");
-if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState) {
+const bodySearch = document.querySelector<HTMLInputElement>("#body-search");
+const bodyEmpty = document.querySelector<HTMLElement>("#body-empty");
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty) {
   throw new Error("NOVA ENGINE: required application elements are missing.");
 }
 
@@ -75,6 +77,16 @@ for (const entry of entries) {
   });
   list.appendChild(button);
 }
+bodySearch.addEventListener("input", () => {
+  const query = bodySearch.value.trim().toLowerCase();
+  let visibleCount = 0;
+  list.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
+    const matches = (button.dataset.bodyName ?? "").toLowerCase().includes(query);
+    button.hidden = !matches;
+    if (matches) visibleCount++;
+  });
+  bodyEmpty.hidden = visibleCount > 0;
+});
 
 view.renderer.domElement.addEventListener("pointerdown", (event) => {
   const rect = view.renderer.domElement.getBoundingClientRect();
