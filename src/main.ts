@@ -1,0 +1,78 @@
+import * as THREE from "three";
+import { Engine } from "./core/Engine";
+import { Renderer } from "./rendering/Renderer";
+import { SolarSystem } from "./astronomy/SolarSystem";
+import "./styles/main.css";
+
+const host = document.querySelector<HTMLElement>("#viewport");
+const info = document.querySelector<HTMLElement>("#object-info");
+const list = document.querySelector<HTMLElement>("#body-list");
+const pauseButton = document.querySelector<HTMLButtonElement>("#pause-btn");
+const resetButton = document.querySelector<HTMLButtonElement>("#reset-btn");
+const speedInput = document.querySelector<HTMLInputElement>("#speed");
+const speedValue = document.querySelector<HTMLElement>("#speed-value");
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue) {
+  throw new Error("NOVA ENGINE: required application elements are missing.");
+}
+
+const engine = new Engine();
+const view = new Renderer(host);
+const solarSystem = new SolarSystem();
+view.scene.add(solarSystem.group);
+let timeScale = 1;
+let paused = false;
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+engine.add({ update(delta) { if (!paused) solarSystem.update(delta, timeScale); } });
+engine.add(view);
+
+function showBody(name: string, type: string, description: string, symbol: string): void {
+  info.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>`;
+}
+const entries = [
+  { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
+  ...solarSystem.bodies.map(({ definition }) => ({ name: definition.name, type: definition.type, description: definition.description, symbol: "●" }))
+];
+showBody("Solar System", "STELLAR SYSTEM", "Eight planets orbit our star. Select a planet in the scene or from the list to inspect it.", "☉");
+
+for (const entry of entries) {
+  const button = document.createElement("button");
+  button.className = "body-item";
+  button.innerHTML = `<span class="body-icon">${entry.symbol}</span><span>${entry.name}</span><span class="body-arrow">↗</span>`;
+  button.addEventListener("click", () => {
+    showBody(entry.name, entry.type, entry.description, entry.symbol);
+    const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
+    view.controls.target.copy(body?.mesh.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3());
+  });
+  list.appendChild(button);
+}
+
+view.renderer.domElement.addEventListener("pointerdown", (event) => {
+  const rect = view.renderer.domElement.getBoundingClientRect();
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, view.camera);
+  const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh)], false);
+  if (!hits.length) return;
+  const entry = entries.find((item) => item.name === hits[0].object.name);
+  if (entry) showBody(entry.name, entry.type, entry.description, entry.symbol);
+});
+
+pauseButton.addEventListener("click", () => {
+  paused = !paused;
+  pauseButton.textContent = paused ? "▶ Resume" : "Ⅱ Pause";
+  pauseButton.classList.toggle("primary", !paused);
+});
+resetButton.addEventListener("click", () => {
+  solarSystem.reset();
+  view.controls.target.set(0, 0, 0);
+  view.camera.position.set(0, 48, 88);
+  view.controls.update();
+});
+speedInput.addEventListener("input", () => {
+  timeScale = Number(speedInput.value);
+  speedValue.textContent = `${timeScale.toFixed(1)}×`;
+});
+engine.start();
+window.addEventListener("beforeunload", () => { engine.dispose(); solarSystem.dispose(); }, { once: true });
