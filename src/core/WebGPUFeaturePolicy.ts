@@ -1,0 +1,3 @@
+export interface WebGPUFeaturePolicy { required:readonly string[]; optional:readonly string[]; }
+export function missingRequiredFeatures(available:readonly string[],policy:WebGPUFeaturePolicy):string[] { const set=new Set(available); return policy.required.filter(f=>!set.has(f)); }
+export function enabledOptionalFeatures(available:readonly string[],policy:WebGPUFeaturePolicy):string[] { const set=new Set(available); return policy.optional.filter(f=>set.has(f)); }
