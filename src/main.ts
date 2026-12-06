@@ -143,5 +143,19 @@ zoomHome.addEventListener("click", () => {
   view.camera.position.set(0, 48, 88);
   view.controls.update();
 });
+window.addEventListener("keydown", (event) => {
+  const target = event.target as HTMLElement | null;
+  if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName))) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    pauseButton.click();
+  } else if (event.key.toLowerCase() === "r") {
+    resetButton.click();
+  } else if (event.key === "+" || event.key === "=") {
+    zoomIn.click();
+  } else if (event.key === "-") {
+    zoomOut.click();
+  }
+});
 engine.start();
 window.addEventListener("beforeunload", () => { engine.dispose(); solarSystem.dispose(); }, { once: true });
