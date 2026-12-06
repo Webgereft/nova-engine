@@ -1,0 +1,3 @@
+export interface SceneObjectManifest { id:string; kind:"starfield"|"galaxy"|"nebula"|"planet"|"orbit"|"label"; enabled:boolean; assetIds?:readonly string[]; }
+export interface SceneManifest { id:string; version:string; objects:readonly SceneObjectManifest[]; }
+export function validateSceneManifest(m:SceneManifest):string[] { const errors:string[]=[]; const ids=new Set<string>(); if(!m.id.trim())errors.push("Scene id required"); for(const o of m.objects){if(!o.id.trim())errors.push("Object id required");if(ids.has(o.id))errors.push("Duplicate object id: "+o.id);ids.add(o.id);}return errors; }
