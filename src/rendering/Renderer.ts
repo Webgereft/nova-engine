@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { EngineModule } from "../core/Engine";
+import { createSceneVisualLayer } from "../scene/SceneVisualLayer";
 
 export class Renderer implements EngineModule {
   readonly scene = new THREE.Scene();
@@ -12,6 +13,7 @@ export class Renderer implements EngineModule {
   private frames = 0;
   private fpsElapsed = 0;
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
+  private readonly backgroundVisuals = createSceneVisualLayer();
 
   constructor(host: HTMLElement) {
     this.host = host;
@@ -50,7 +52,7 @@ export class Renderer implements EngineModule {
     this.controls.maxDistance = 150;
     this.controls.maxPolarAngle = Math.PI * .49;
     this.scene.add(new THREE.AmbientLight(0x8da8dc, .65));
-    this.addStarfield();
+    this.scene.add(this.backgroundVisuals.group);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
   }
@@ -100,6 +102,7 @@ export class Renderer implements EngineModule {
   dispose(): void {
     this.observer.disconnect();
     this.controls.dispose();
+    this.backgroundVisuals.dispose();
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
