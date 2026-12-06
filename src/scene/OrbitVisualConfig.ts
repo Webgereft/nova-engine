@@ -1,0 +1,3 @@
+export interface OrbitVisualConfig { segments:number; opacity:number; color:string; dashed:boolean; }
+export const DEFAULT_ORBIT_VISUAL:OrbitVisualConfig={segments:256,opacity:0.35,color:"#78a9ff",dashed:false};
+export function validOrbitVisualConfig(c:OrbitVisualConfig):boolean{return Number.isInteger(c.segments)&&c.segments>=8&&c.segments<=8192&&c.opacity>=0&&c.opacity<=1&&/^#[0-9a-f]{6}$/i.test(c.color);}
