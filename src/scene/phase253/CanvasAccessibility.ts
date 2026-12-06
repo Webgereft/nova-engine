@@ -1,0 +1,2 @@
+export function configureCanvasAccessibility(canvas:HTMLCanvasElement,label="Interactive astronomy scene"):void {canvas.setAttribute("role","img");canvas.setAttribute("aria-label",label);canvas.setAttribute("tabindex","0");}
+export function setCanvasBusy(canvas:HTMLCanvasElement,busy:boolean):void{canvas.setAttribute("aria-busy",String(busy));}
