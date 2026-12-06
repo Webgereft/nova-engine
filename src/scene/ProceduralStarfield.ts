@@ -1,0 +1,4 @@
+import * as THREE from "three";
+import type { StarfieldConfig } from "./StarfieldConfig";
+function rng(seed:number){let x=seed|0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296;};}
+export function createStarfieldGeometry(c:StarfieldConfig):THREE.BufferGeometry {const n=Math.max(0,Math.floor(c.count)),r=rng(c.seed),p=new Float32Array(n*3);for(let i=0;i<n;i++){const z=r()*2-1,a=r()*Math.PI*2,k=Math.sqrt(1-z*z)*c.radius;p[i*3]=Math.cos(a)*k;p[i*3+1]=z*c.radius;p[i*3+2]=Math.sin(a)*k;}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));return g;}
