@@ -1,0 +1,3 @@
+export interface RenderScaleState { scale:number; min:number; max:number; }
+export function adjustRenderScale(s:RenderScaleState,frameMs:number,targetMs=16.7,step=0.05):RenderScaleState { const scale=frameMs>targetMs*1.15?s.scale-step:frameMs<targetMs*0.8?s.scale+step:s.scale; return {...s,scale:Math.max(s.min,Math.min(s.max,scale))}; }
+export function validRenderScale(s:RenderScaleState):boolean { return Number.isFinite(s.scale)&&Number.isFinite(s.min)&&Number.isFinite(s.max)&&s.min>0&&s.min<=s.max&&s.scale>=s.min&&s.scale<=s.max; }
