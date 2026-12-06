@@ -36,13 +36,32 @@
     <div class="bottomline"><span>THREE.JS RENDERER</span><span id="fps">FPS --</span><span>LOCAL SIMULATION · NOT TO SCALE</span></div>
   </div>
   <script>
-    window.setTimeout(() => {
-      const overlay = document.getElementById("startup-overlay");
-      if (overlay && !overlay.dataset.ready) {
+    (() => {
+      const showStartupError = (title, detail) => {
+        const overlay = document.getElementById("startup-overlay");
+        if (!overlay || overlay.dataset.ready) return;
         overlay.classList.add("startup-failed");
-        overlay.innerHTML = "<strong>Scene did not start</strong><span>Check the GitHub Actions build and browser console. Reload after the latest deployment finishes.</span>";
-      }
-    }, 12000);
+        overlay.innerHTML = "";
+        const heading = document.createElement("strong");
+        heading.textContent = title;
+        const message = document.createElement("span");
+        message.textContent = detail || "The 3D scene failed to initialize.";
+        overlay.append(heading, message);
+      };
+      window.addEventListener("error", (event) => {
+        showStartupError("NOVA ENGINE startup error", event.message || "A script or graphics error occurred.");
+      });
+      window.addEventListener("unhandledrejection", (event) => {
+        const reason = event.reason;
+        showStartupError("NOVA ENGINE startup error", reason instanceof Error ? reason.message : String(reason));
+      });
+      window.setTimeout(() => {
+        const overlay = document.getElementById("startup-overlay");
+        if (overlay && !overlay.dataset.ready) {
+          showStartupError("Scene did not start", "The engine did not finish loading in 12 seconds. Check browser compatibility or open the page again after deployment.");
+        }
+      }, 12000);
+    })();
   </script>
   <script type="module" src="./src/main.ts"></script>
 </body>
