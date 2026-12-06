@@ -1,0 +1,4 @@
+export type RendererBackend="webgpu"|"webgl2"|"webgl1"|"none";
+export interface BackendCapabilities { webgpu:boolean; webgl2:boolean; webgl1:boolean; }
+export function chooseRendererBackend(c:BackendCapabilities,preferWebGPU=true):RendererBackend { if(preferWebGPU&&c.webgpu)return "webgpu"; if(c.webgl2)return "webgl2"; if(c.webgl1)return "webgl1"; return "none"; }
+export function backendFallbackChain(c:BackendCapabilities):RendererBackend[] { const result:RendererBackend[]=[]; if(c.webgpu)result.push("webgpu"); if(c.webgl2)result.push("webgl2"); if(c.webgl1)result.push("webgl1"); if(!result.length)result.push("none"); return result; }
