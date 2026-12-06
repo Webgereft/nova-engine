@@ -1,0 +1,3 @@
+export interface PlanetSceneConfig { id:string; radius:number; orbitRadius:number; orbitPeriodDays:number; axialTilt:number; rotationPeriodHours:number; }
+export function validPlanetSceneConfig(p:PlanetSceneConfig):boolean{return !!p.id.trim()&&p.radius>0&&p.orbitRadius>=0&&p.orbitPeriodDays>0&&Number.isFinite(p.axialTilt)&&p.rotationPeriodHours!==0&&Number.isFinite(p.rotationPeriodHours);}
+export function angularSpeedRadiansPerHour(rotationPeriodHours:number):number{return 2*Math.PI/rotationPeriodHours;}
