@@ -1,0 +1,3 @@
+export interface SceneStartupConfig { autoStart:boolean; showFallback:boolean; preferWebGPU:boolean; maxPixelRatio:number; }
+export const DEFAULT_SCENE_STARTUP:SceneStartupConfig={autoStart:true,showFallback:true,preferWebGPU:true,maxPixelRatio:2};
+export function normalizeStartupConfig(c:SceneStartupConfig):SceneStartupConfig{return{autoStart:!!c.autoStart,showFallback:!!c.showFallback,preferWebGPU:!!c.preferWebGPU,maxPixelRatio:Math.max(.5,Math.min(3,Number.isFinite(c.maxPixelRatio)?c.maxPixelRatio:2))};}
