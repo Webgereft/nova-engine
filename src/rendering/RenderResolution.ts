@@ -1,0 +1,4 @@
+export interface RenderResolutionConfig { maxPixelRatio:number; mobilePixelRatio:number; }
+export const DEFAULT_RENDER_RESOLUTION:RenderResolutionConfig={maxPixelRatio:2,mobilePixelRatio:1.5};
+export function rendererPixelRatio(devicePixelRatio:number,mobile:boolean,c:RenderResolutionConfig=DEFAULT_RENDER_RESOLUTION):number {const cap=mobile?c.mobilePixelRatio:c.maxPixelRatio;return Math.max(1,Math.min(Number.isFinite(devicePixelRatio)?devicePixelRatio:1,cap));}
+export function renderResolution(width:number,height:number,pixelRatio:number):{width:number;height:number;pixelRatio:number;pixelCount:number}{const w=Math.max(1,Math.floor(width)),h=Math.max(1,Math.floor(height)),r=Math.max(.5,Math.min(3,pixelRatio));return{width:w,height:h,pixelRatio:r,pixelCount:Math.round(w*h*r*r)};}
