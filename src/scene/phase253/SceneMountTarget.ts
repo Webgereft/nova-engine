@@ -1,0 +1,2 @@
+export function findSceneMountTarget(root:ParentNode=document):HTMLElement|null {return root.querySelector<HTMLElement>("[data-nova-scene], #nova-engine, #cosmos-canvas, .nova-canvas-host");}
+export function ensureSceneMountTarget(root:ParentNode=document):HTMLElement {const existing=findSceneMountTarget(root);if(existing)return existing;const host=document.createElement("div");host.id="nova-engine";host.dataset.novaScene="true";host.style.width="100%";host.style.minHeight="100vh";root.body?.appendChild(host);return host;}
