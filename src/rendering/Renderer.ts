@@ -7,7 +7,7 @@ import { DEFAULT_SOLAR_SYSTEM_FRAME, applyCameraFrame } from "./SceneCameraFrami
 
 export class Renderer implements EngineModule {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(48, 1, .1, 1000);
+  readonly camera = new THREE.PerspectiveCamera(48, 1, .05, 5000);
   readonly renderer: THREE.WebGLRenderer;
   readonly controls: OrbitControls;
   private readonly host: HTMLElement;
@@ -53,8 +53,11 @@ export class Renderer implements EngineModule {
     applyCameraFrame(this.camera, this.controls, DEFAULT_SOLAR_SYSTEM_FRAME);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = .06;
-    this.controls.minDistance = 9;
-    this.controls.maxDistance = 150;
+    // Continuous exploration scale: close planetary views through distant galaxy fields.
+    this.controls.minDistance = .75;
+    this.controls.maxDistance = 1400;
+    this.controls.zoomSpeed = 1.15;
+    this.controls.enableZoom = true;
     this.controls.maxPolarAngle = Math.PI * .49;
     this.scene.add(new THREE.AmbientLight(0x8da8dc, .65));
     this.scene.add(this.backgroundVisuals.group);
