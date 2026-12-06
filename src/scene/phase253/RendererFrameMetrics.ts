@@ -1,0 +1,3 @@
+export interface FrameMetrics { lastFrameMs:number; averageFrameMs:number; fps:number; frames:number; }
+export function updateFrameMetrics(m:FrameMetrics,deltaMs:number):FrameMetrics {if(!Number.isFinite(deltaMs)||deltaMs<=0)return m;const frames=m.frames+1,avg=m.averageFrameMs+(deltaMs-m.averageFrameMs)/frames;return{lastFrameMs:deltaMs,averageFrameMs:avg,fps:1000/avg,frames};}
+export function frameMetricsWarning(m:FrameMetrics,targetFps=30):string|null{return m.fps<targetFps?"Frame rate below target":null;}
