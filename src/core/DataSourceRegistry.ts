@@ -1,0 +1,2 @@
+export interface DataSource { id:string; label:string; url?:string; license?:string; attributionRequired:boolean; }
+export class DataSourceRegistry { private sources=new Map<string,DataSource>(); register(s:DataSource):void { if(!s.id.trim())throw new Error("Source id required"); this.sources.set(s.id,{...s}); } get(id:string):DataSource|undefined { const s=this.sources.get(id); return s?{...s}:undefined; } list():DataSource[]{ return [...this.sources.values()].map(s=>({...s})); } }
