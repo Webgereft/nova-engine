@@ -1,0 +1,3 @@
+export type SceneStatus="loading"|"ready"|"failed"|"unsupported";
+export function sceneStatusMessage(status:SceneStatus):string {switch(status){case"loading":return"Loading 3D space scene…";case"ready":return"3D scene ready";case"failed":return"Unable to start 3D scene";case"unsupported":return"3D graphics are unavailable in this browser";}}
+export function statusOverlayNeeded(status:SceneStatus):boolean{return status!=="ready";}
