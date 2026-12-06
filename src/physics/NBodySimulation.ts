@@ -14,7 +14,7 @@ export class NBodySimulation {
   private readonly bodies: PhysicsBody[];
   private accelerations: THREE.Vector3[];
   private readonly softeningSquared: number;
-  private elapsedYears = 0;
+  private elapsedYears = 0;\n  private readonly initialState: PhysicsBody[];
 
   constructor(inputs: PhysicsBodyInput[], softeningAU = 0) {
     if (inputs.length === 0) throw new Error("NBodySimulation requires at least one body.");
@@ -28,13 +28,13 @@ export class NBodySimulation {
       return createPhysicsBody(input);
     });
     this.softeningSquared = softeningAU * softeningAU;
-    this.accelerations = this.calculateAccelerations();
+    this.initialState = this.bodies.map((body) => createPhysicsBody(body));\n    this.accelerations = this.calculateAccelerations();
   }
 
   get timeYears(): number { return this.elapsedYears; }
   get count(): number { return this.bodies.length; }
 
-  /** Returns defensive copies so callers cannot mutate the simulation state. */
+  /** Restore the exact initial positions, velocities, and simulation time. */\n  reset(): void {\n    for (let i = 0; i < this.bodies.length; i++) {\n      this.bodies[i].position.copy(this.initialState[i].position);\n      this.bodies[i].velocity.copy(this.initialState[i].velocity);\n    }\n    this.elapsedYears = 0;\n    this.accelerations = this.calculateAccelerations();\n  }\n\n  /** Returns defensive copies so callers cannot mutate the simulation state. */
   getSnapshot(): PhysicsBody[] {
     return this.bodies.map((body) => createPhysicsBody(body));
   }
