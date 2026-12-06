@@ -1,0 +1,2 @@
+export type StartupResult={ok:true;backend:string}|{ok:false;reason:string};
+export function validateRendererStartup(canvasAvailable:boolean,backend:string,contextAvailable:boolean):StartupResult { if(!canvasAvailable)return {ok:false,reason:"Canvas element unavailable"}; if(backend==="none")return {ok:false,reason:"No supported graphics backend"}; if(!contextAvailable)return {ok:false,reason:"Renderer context creation failed"}; return {ok:true,backend}; }
