@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface StarMaterialOptions { size:number; color?:THREE.ColorRepresentation; opacity?:number; sizeAttenuation?:boolean; }
+export function createStarMaterial(o:StarMaterialOptions):THREE.PointsMaterial{return new THREE.PointsMaterial({size:Math.max(.001,o.size),color:o.color??0xffffff,transparent:true,opacity:Math.max(0,Math.min(1,o.opacity??1)),sizeAttenuation:o.sizeAttenuation??true,vertexColors:true,depthWrite:false});}
