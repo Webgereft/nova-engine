@@ -1,0 +1,3 @@
+export interface DeploymentHealth { pageLoaded:boolean; stylesheetLoaded:boolean; canvasVisible:boolean; firstFrame:boolean; fatalErrors:number; }
+export function deploymentIsHealthy(h:DeploymentHealth):boolean { return h.pageLoaded&&h.stylesheetLoaded&&h.canvasVisible&&h.firstFrame&&h.fatalErrors===0; }
+export function deploymentIssues(h:DeploymentHealth):string[] { const issues:string[]=[]; if(!h.pageLoaded)issues.push("Page load failed"); if(!h.stylesheetLoaded)issues.push("Stylesheet missing"); if(!h.canvasVisible)issues.push("3D canvas not visible"); if(!h.firstFrame)issues.push("No rendered frame"); if(h.fatalErrors)issues.push("Fatal runtime errors"); return issues; }
