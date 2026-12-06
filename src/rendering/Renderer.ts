@@ -1,0 +1,87 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { EngineModule } from "../core/Engine";
+
+export class Renderer implements EngineModule {
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(48, 1, .1, 1000);
+  readonly renderer: THREE.WebGLRenderer;
+  readonly controls: OrbitControls;
+  private readonly host: HTMLElement;
+  private readonly observer: ResizeObserver;
+  private frames = 0;
+  private fpsElapsed = 0;
+  private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
+
+  constructor(host: HTMLElement) {
+    this.host = host;
+    this.scene.background = new THREE.Color(0x050816);
+    this.camera.position.set(0, 48, 88);
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(host.clientWidth, host.clientHeight);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+    host.appendChild(this.renderer.domElement);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = .06;
+    this.controls.minDistance = 9;
+    this.controls.maxDistance = 150;
+    this.controls.maxPolarAngle = Math.PI * .49;
+    this.scene.add(new THREE.AmbientLight(0x8da8dc, .65));
+    this.addStarfield();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(host);
+  }
+
+  private addStarfield(): void {
+    const count = 1800;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const radius = 150 + Math.random() * 300;
+      const theta = Math.random() * Math.PI * 2;
+      const u = Math.random() * 2 - 1;
+      const s = Math.sqrt(1 - u * u);
+      positions[i * 3] = radius * s * Math.cos(theta);
+      positions[i * 3 + 1] = radius * u;
+      positions[i * 3 + 2] = radius * s * Math.sin(theta);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    this.scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xc7d8ff, size: .8, sizeAttenuation: true })));
+  }
+
+  private resize(): void {
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height);
+  }
+
+  update(deltaSeconds: number): void {
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+    this.frames++;
+    this.fpsElapsed += deltaSeconds;
+    if (this.fpsElapsed >= .5) {
+      if (this.fpsElement) this.fpsElement.textContent = `FPS ${Math.round(this.frames / this.fpsElapsed)}`;
+      this.frames = 0;
+      this.fpsElapsed = 0;
+    }
+  }
+
+  dispose(): void {
+    this.observer.disconnect();
+    this.controls.dispose();
+    this.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.geometry) mesh.geometry.dispose();
+      if (mesh.material) (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) => m.dispose());
+    });
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}
