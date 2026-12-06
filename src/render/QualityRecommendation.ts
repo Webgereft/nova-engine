@@ -1,4 +1,5 @@
-import {RENDER_QUALITY,RenderQualityLevel} from "./RenderQuality";
+import { RENDER_QUALITY } from "./RenderQuality";
+import type { RenderQualityLevel } from "./RenderQuality";
 export function recommendRenderQuality(gpuMemoryGB:number,frameMs:number,viewportWidth:number):RenderQualityLevel{
  if(gpuMemoryGB>=8&&frameMs<20&&viewportWidth>=3840)return"4k-cinematic";
  if(gpuMemoryGB>=4&&frameMs<25)return"ultra";
