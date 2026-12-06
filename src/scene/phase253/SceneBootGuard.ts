@@ -1,0 +1,2 @@
+export interface BootGuardResult { allowed:boolean; reason?:string; }
+export function checkBootGuard(host:HTMLElement,alreadyStarted:boolean):BootGuardResult {if(alreadyStarted)return{allowed:false,reason:"Scene already started"};if(!host.isConnected)return{allowed:false,reason:"Mount host is detached"};if(host.clientWidth<1||host.clientHeight<1)return{allowed:false,reason:"Mount host has no visible size"};return{allowed:true};}
