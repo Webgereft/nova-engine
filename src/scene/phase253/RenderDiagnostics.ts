@@ -1,0 +1,3 @@
+export interface RenderDiagnostics { canvasPresent:boolean; contextAvailable:boolean; sceneObjects:number; frameTimeMs:number; error?:string; }
+export function renderDiagnosticsHealthy(d:RenderDiagnostics):boolean{return d.canvasPresent&&d.contextAvailable&&d.sceneObjects>0&&Number.isFinite(d.frameTimeMs)&&d.frameTimeMs>=0&&!d.error;}
+export function diagnosticsWarnings(d:RenderDiagnostics):string[]{const w:string[]=[];if(!d.canvasPresent)w.push("Canvas not mounted");if(!d.contextAvailable)w.push("Graphics context unavailable");if(d.sceneObjects===0)w.push("Scene is empty");if(d.error)w.push(d.error);return w;}
