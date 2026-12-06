@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface NebulaMaterialOptions { opacity:number; size:number; additive?:boolean; }
+export function createNebulaMaterial(o:NebulaMaterialOptions):THREE.PointsMaterial{return new THREE.PointsMaterial({size:Math.max(.1,o.size),vertexColors:true,transparent:true,opacity:Math.max(0,Math.min(1,o.opacity)),blending:o.additive===false?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false});}
