@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
-import { SolarSystem } from "./astronomy/SolarSystem";\nimport { createEarthSunDemo } from "./physics/createEarthSunDemo";\nimport { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";
+import { SolarSystem } from "./astronomy/SolarSystem";\nimport { createEarthSunDemo } from "./physics/createEarthSunDemo";\nimport { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";\nimport { CosmicClock } from "./time/CosmicClock";
 import "./styles/main.css";
 
 const host = document.querySelector<HTMLElement>("#viewport");
@@ -24,7 +24,7 @@ let paused = false;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-engine.add({ update(delta) { if (!paused) { solarSystem.update(delta, timeScale); physics.update(delta, timeScale); } } });
+engine.add({ update(delta) { cosmicClock.setSpeed(timeScale); if (!paused) { cosmicClock.update(delta); solarSystem.update(delta, timeScale); physics.update(delta, timeScale); } } });
 engine.add(view);
 
 function showBody(name: string, type: string, description: string, symbol: string): void {
@@ -65,7 +65,7 @@ pauseButton.addEventListener("click", () => {
   pauseButton.classList.toggle("primary", !paused);
 });
 resetButton.addEventListener("click", () => {
-  solarSystem.reset();\n  physics.reset();
+  solarSystem.reset();\n  physics.reset();\n  cosmicClock.reset();
   view.controls.target.set(0, 0, 0);
   view.camera.position.set(0, 48, 88);
   view.controls.update();
