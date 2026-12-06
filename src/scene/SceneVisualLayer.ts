@@ -11,15 +11,15 @@ export function createSceneVisualLayer():SceneVisualLayer {
   const group=new THREE.Group();
   group.name="NOVA_BACKGROUND_VISUALS";
   const starsGeometry=createStarfieldGeometry({...DEFAULT_STARFIELD,count:2800,radius:420,seed:271});
-  const stars=new THREE.Points(starsGeometry,new THREE.PointsMaterial({color:0xc9dcff,size:.72,sizeAttenuation:true,transparent:true,opacity:.8,depthWrite:false}));
+  const stars=new THREE.Points(starsGeometry,new THREE.PointsMaterial({color:0xc9dcff,size:1.05,sizeAttenuation:true,transparent:true,opacity:.92,depthWrite:false}));
   stars.name="NOVA_DEEP_STARFIELD";
   group.add(stars);
   const galaxyGeometry=createGalaxyGeometry(GALAXY_CONFIG);
-  const galaxyMaterial=new THREE.PointsMaterial({vertexColors:true,size:.68,sizeAttenuation:true,transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false});
+  const galaxyMaterial=new THREE.PointsMaterial({vertexColors:true,size:.95,sizeAttenuation:true,transparent:true,opacity:.52,blending:THREE.AdditiveBlending,depthWrite:false});
   const galaxy=new THREE.Points(galaxyGeometry,galaxyMaterial);
   galaxy.name="NOVA_PROCEDURAL_GALAXY";
-  galaxy.rotation.x=-.22;
-  galaxy.position.y=-26;
+  galaxy.rotation.x=-.12;\n  galaxy.rotation.z=.18;
+  galaxy.position.set(0,-10,-34);
   group.add(galaxy);
   return {group,dispose:()=>{starsGeometry.dispose();galaxyGeometry.dispose();stars.material.dispose();galaxyMaterial.dispose();}};
 }
