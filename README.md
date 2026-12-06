@@ -51,9 +51,9 @@ This physics module is currently a standalone simulation layer. The visual plane
 
 ## Planet rendering (Build 003)
 
-The solar-system scene now creates procedural canvas-based surface maps for the planets, including stylized terrestrial terrain and gas-giant banding. Earth receives a separate animated cloud shell and a Fresnel-style atmospheric rim. Venus, Mars, Uranus, and Neptune receive subtle atmospheric rims, Saturn has a banded ring mesh, and Uranus is shown with a strongly tilted axis.
+The solar-system scene now uses high-detail equirectangular planetary surface maps from Solar System Scope (based on NASA imagery and elevation data) for Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. The engine attempts to load them asynchronously from the Solar System Scope texture library; if a download fails, its procedural canvas texture remains as an offline fallback. Earth keeps its separate cloud shell and atmospheric rim; Saturn has a stylized ring mesh.
 
-These maps are generated locally in the browser; no external texture downloads are required. They are artistic educational approximations, not scientific surface datasets or physically based atmospheric scattering.
+**Texture attribution:** Solar System Scope / INOVE, https://www.solarsystemscope.com/textures/ — textures distributed under CC BY 4.0. Include attribution and the license link when redistributing these assets. These global maps are visual reconstructions based on spacecraft imagery and elevation data; some regions are interpolated or artistically enhanced, and they are not intended for scientific analysis. The external texture host must be reachable for the photorealistic maps to load.
 
 ## Project structure
 
