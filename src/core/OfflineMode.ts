@@ -1,0 +1,3 @@
+export interface OfflineState { enabled:boolean; cachedCatalogAvailable:boolean; essentialAssetsAvailable:boolean; }
+export function offlineReadiness(s:OfflineState):"ready"|"limited"|"unavailable" { if(!s.enabled)return "unavailable"; if(s.cachedCatalogAvailable&&s.essentialAssetsAvailable)return "ready"; return "limited"; }
+export function remoteRequestsAllowed(state:OfflineState):boolean { return !state.enabled; }
