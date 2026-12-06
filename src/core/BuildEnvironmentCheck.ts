@@ -1,0 +1,3 @@
+export interface BuildEnvironment { production:boolean; sourceMaps:boolean; debugTools:boolean; assetBasePath:string; }
+export function buildWarnings(e:BuildEnvironment):string[] { const w:string[]=[]; if(e.production&&e.sourceMaps)w.push("Production source maps enabled"); if(e.production&&e.debugTools)w.push("Debug tools enabled in production"); if(!e.assetBasePath.trim())w.push("Asset base path is empty"); return w; }
+export function buildIsReleaseReady(e:BuildEnvironment):boolean { return e.production&&!e.debugTools&&e.assetBasePath.trim().length>0; }
