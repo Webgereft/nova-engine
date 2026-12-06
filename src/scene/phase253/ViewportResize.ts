@@ -1,0 +1,3 @@
+export interface ViewportSize { width:number; height:number; pixelRatio:number; }
+export function readViewportSize(host:HTMLElement,pixelRatioCap=2):ViewportSize {return{width:Math.max(1,host.clientWidth),height:Math.max(1,host.clientHeight),pixelRatio:Math.max(.5,Math.min(pixelRatioCap,window.devicePixelRatio||1))};}
+export function applyRendererSize(renderer:{setSize:(w:number,h:number,updateStyle?:boolean)=>void;setPixelRatio:(r:number)=>void},size:ViewportSize):void{renderer.setPixelRatio(size.pixelRatio);renderer.setSize(size.width,size.height,false);}
