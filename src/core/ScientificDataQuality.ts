@@ -1,0 +1,4 @@
+export type DataQuality="verified"|"estimated"|"illustrative"|"unknown";
+export interface DataQualityRecord { quality:DataQuality; sourcePresent:boolean; uncertaintyPresent:boolean; }
+export function dataQualityLabel(r:DataQualityRecord):string { if(r.quality==="verified"&&r.sourcePresent)return "Source documented"; if(r.quality==="estimated"&&r.uncertaintyPresent)return "Estimate with uncertainty"; if(r.quality==="illustrative")return "Illustrative model"; return "Unverified data"; }
+export function suitableForScientificClaim(r:DataQualityRecord):boolean { return r.quality==="verified"&&r.sourcePresent; }
