@@ -41,8 +41,8 @@ engine.add({
 });
 engine.add(view);
 
-function showBody(name: string, type: string, description: string, symbol: string): void {
-  info.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>`;
+function showBody(name: string, type: string, description: string, symbol: string, stats = ""): void {
+  info.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}`;
 }
 const entries = [
   { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
@@ -55,8 +55,9 @@ for (const entry of entries) {
   button.className = "body-item";
   button.innerHTML = `<span class="body-icon">${entry.symbol}</span><span>${entry.name}</span><span class="body-arrow">↗</span>`;
   button.addEventListener("click", () => {
-    showBody(entry.name, entry.type, entry.description, entry.symbol);
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
+    const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
+    showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
     view.controls.target.copy(body?.mesh.getWorldPosition(new THREE.Vector3()) ?? new THREE.Vector3());
   });
   list.appendChild(button);
@@ -71,7 +72,11 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
   const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh)], false);
   if (!hits.length) return;
   const entry = entries.find((item) => item.name === hits[0].object.name);
-  if (entry) showBody(entry.name, entry.type, entry.description, entry.symbol);
+  if (entry) {
+    const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
+    const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
+    showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
+  }
 });
 
 pauseButton.addEventListener("click", () => {
