@@ -1,4 +1,4 @@
-import{CelestialObject}from"./CelestialObject";
+import type {CelestialObject}from"./CelestialObject";
 export interface CatalogSearchOptions{types?:CelestialObject["type"][];tags?:string[];maxDistanceLy?:number;limit?:number;}
 export function searchCatalog(objects:CelestialObject[],query:string,options:CatalogSearchOptions={}):CelestialObject[]{
  const q=query.trim().toLowerCase(),limit=Math.max(0,options.limit??100);
