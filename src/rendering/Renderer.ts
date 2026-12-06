@@ -23,10 +23,22 @@ export class Renderer implements EngineModule {
   private fpsElapsed = 0;
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
   private readonly backgroundVisuals = createSceneVisualLayer();
+  private deepFieldTexture?: THREE.Texture;
 
   constructor(host: HTMLElement) {
     this.host = host;
     this.scene.background = new THREE.Color(0x050816);
+    // NASA Hubble Deep Field: real telescope imagery of distant galaxies.
+    new THREE.TextureLoader().load(
+      "https://science.nasa.gov/wp-content/uploads/2023/06/hubble-deep-field-jpeg.webp",
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        this.deepFieldTexture = texture;
+        this.scene.background = texture;
+      },
+      undefined,
+      () => console.warn("NOVA ENGINE: Hubble Deep Field image unavailable; procedural starfield remains active.")
+    );
     this.camera.position.copy(DEFAULT_SOLAR_SYSTEM_FRAME.position);
     this.camera.fov = DEFAULT_SOLAR_SYSTEM_FRAME.fov;
     this.camera.updateProjectionMatrix();
@@ -140,6 +152,7 @@ export class Renderer implements EngineModule {
     window.removeEventListener("blur", this.clearKeys);
     this.pressedKeys.clear();
     this.backgroundVisuals.dispose();
+    this.deepFieldTexture?.dispose();
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
