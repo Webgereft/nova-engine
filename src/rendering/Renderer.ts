@@ -16,6 +16,12 @@ export class Renderer implements EngineModule {
   private readonly pressedKeys = new Set<string>();
   private readonly keyDown = (event: KeyboardEvent): void => {
     const key = event.key.toLowerCase();
+    if (key === "b") {
+      this.backgroundImageEnabled = !this.backgroundImageEnabled;
+      this.scene.background = this.backgroundImageEnabled && this.deepFieldTexture
+        ? this.deepFieldTexture
+        : new THREE.Color(0x050816);
+    }
     if (["w", "a", "s", "d", "q", "e"].includes(key)) this.pressedKeys.add(key);
   };
   private readonly keyUp = (event: KeyboardEvent): void => { this.pressedKeys.delete(event.key.toLowerCase()); };
@@ -24,6 +30,7 @@ export class Renderer implements EngineModule {
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
   private readonly backgroundVisuals = createSceneVisualLayer();
   private deepFieldTexture?: THREE.Texture;
+  private backgroundImageEnabled = true;
 
   constructor(host: HTMLElement) {
     this.host = host;
@@ -34,7 +41,7 @@ export class Renderer implements EngineModule {
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         this.deepFieldTexture = texture;
-        this.scene.background = texture;
+        if (this.backgroundImageEnabled) this.scene.background = texture;
       },
       undefined,
       () => console.warn("NOVA ENGINE: Hubble Deep Field image unavailable; procedural starfield remains active.")
