@@ -1,0 +1,3 @@
+export type RenderErrorKind="shader"|"asset"|"context"|"out-of-memory"|"unknown";
+export interface RenderErrorPolicy { retry:boolean; lowerQuality:boolean; showFallback:boolean; report:boolean; }
+export function policyForRenderError(kind:RenderErrorKind,attempts:number):RenderErrorPolicy { const exhausted=attempts>=2; return {retry:!exhausted&&(kind==="asset"||kind==="shader"),lowerQuality:kind==="out-of-memory"||kind==="context"||exhausted,showFallback:exhausted||kind==="out-of-memory",report:true}; }
