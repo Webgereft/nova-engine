@@ -1,4 +1,5 @@
-import{CelestialObject,validateCelestialObject}from"./CelestialObject";
+import {validateCelestialObject} from "./CelestialObject";
+import type {CelestialObject} from "./CelestialObject";
 export interface CatalogValidation{valid:CelestialObject[];errors:{index:number;message:string}[];}
 export function validateCatalog(input:unknown[]):CatalogValidation{
  const valid:CelestialObject[]=[],errors:{index:number;message:string}[]=[];const ids=new Set<string>();
