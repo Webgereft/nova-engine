@@ -1,0 +1,3 @@
+export interface GraphicsStartupDiagnostic { apiAvailable:boolean; canvasCreated:boolean; contextCreated:boolean; rendererInitialized:boolean; firstFrame:boolean; }
+export function startupDiagnosticFailures(d:GraphicsStartupDiagnostic):string[] { const f:string[]=[]; if(!d.apiAvailable)f.push("Graphics API missing"); if(!d.canvasCreated)f.push("Canvas creation failed"); if(!d.contextCreated)f.push("Graphics context unavailable"); if(!d.rendererInitialized)f.push("Renderer initialization incomplete"); if(!d.firstFrame)f.push("No first frame"); return f; }
+export function graphicsStartupPassed(d:GraphicsStartupDiagnostic):boolean { return startupDiagnosticFailures(d).length===0; }
