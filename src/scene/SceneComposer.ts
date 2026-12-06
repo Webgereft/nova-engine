@@ -1,0 +1,3 @@
+import * as THREE from "three";
+export interface SceneLayerEntry { id:string; object:THREE.Object3D; visible?:boolean; }
+export function composeScene(scene:THREE.Scene,layers:readonly SceneLayerEntry[]):Map<string,THREE.Object3D>{const map=new Map<string,THREE.Object3D>();for(const layer of layers){if(map.has(layer.id))throw new Error("Duplicate scene layer: "+layer.id);layer.object.visible=layer.visible??true;scene.add(layer.object);map.set(layer.id,layer.object);}return map;}
