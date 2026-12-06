@@ -1,0 +1,3 @@
+export interface RendererTelemetry { fps:number; frameMs:number; drawCalls:number; triangles:number; textures:number; geometries:number; }
+export function telemetryIsValid(t:RendererTelemetry):boolean { return Object.values(t).every(v=>Number.isFinite(v)&&v>=0); }
+export function telemetryPressure(t:RendererTelemetry):"low"|"moderate"|"high" { if(t.frameMs>40||t.drawCalls>900||t.textures>180)return "high"; if(t.frameMs>22||t.drawCalls>450||t.textures>100)return "moderate"; return "low"; }
