@@ -1,0 +1,2 @@
+export interface ContextEventHandlers { lost:(event:Event)=>void; restored:()=>void; }
+export function bindCanvasContextEvents(canvas:HTMLCanvasElement,h:ContextEventHandlers):()=>void {const lost=(e:Event)=>{e.preventDefault();h.lost(e);};const restored=()=>h.restored();canvas.addEventListener("webglcontextlost",lost);canvas.addEventListener("webglcontextrestored",restored);return()=>{canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);};}
