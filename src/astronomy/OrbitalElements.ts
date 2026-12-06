@@ -1,4 +1,4 @@
-import { KeplerElements } from "./KeplerOrbit";
+import type { KeplerElements } from "./KeplerOrbit";
 
 export function normalizeAngleRad(angle: number): number {
   if (!Number.isFinite(angle)) throw new Error("Angle must be finite.");
