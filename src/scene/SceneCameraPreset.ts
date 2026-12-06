@@ -1,0 +1,3 @@
+export interface SceneCameraPreset { name:string; position:[number,number,number]; target:[number,number,number]; fov:number; }
+export const DEFAULT_SCENE_CAMERA:SceneCameraPreset={name:"overview",position:[0,80,240],target:[0,0,0],fov:55};
+export function validSceneCameraPreset(p:SceneCameraPreset):boolean{return !!p.name.trim()&&p.position.every(Number.isFinite)&&p.target.every(Number.isFinite)&&p.fov>1&&p.fov<179;}
