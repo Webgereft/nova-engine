@@ -1,0 +1,3 @@
+export interface AssetTask { id:string; priority:number; required:boolean; }
+export function sortAssetQueue(tasks:readonly AssetTask[]):AssetTask[] { return [...tasks].sort((a,b)=>Number(b.required)-Number(a.required)||b.priority-a.priority); }
+export function nextAssetBatch(tasks:readonly AssetTask[],batchSize:number):AssetTask[] { return sortAssetQueue(tasks).slice(0,Math.max(0,Math.floor(batchSize))); }
