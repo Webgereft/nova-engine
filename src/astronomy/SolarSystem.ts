@@ -16,7 +16,125 @@ const DEFINITIONS: BodyDefinition[] = [
   { name: "Neptune", type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." }
 ];
 
-export interface CelestialBody { definition: BodyDefinition; mesh: THREE.Mesh; pivot: THREE.Group; }
+export interface CelestialBody {
+  definition: BodyDefinition;
+  mesh: THREE.Mesh;
+  pivot: THREE.Group;
+  clouds?: THREE.Mesh;
+  atmosphere?: THREE.Mesh;
+}
+
+function hash(x: number, y: number): number {
+  const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return value - Math.floor(value);
+}
+
+function smoothNoise(x: number, y: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = THREE.MathUtils.lerp(hash(ix, iy), hash(ix + 1, iy), sx);
+  const b = THREE.MathUtils.lerp(hash(ix, iy + 1), hash(ix + 1, iy + 1), sx);
+  return THREE.MathUtils.lerp(a, b, sy);
+}
+
+function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
+  const width = 512, height = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D is unavailable; cannot create procedural planet maps.");
+  const image = context.createImageData(width, height);
+  const base = new THREE.Color(tint);
+  const gas = ["Jupiter", "Saturn", "Uranus", "Neptune"].includes(name);
+  for (let y = 0; y < height; y++) {
+    const latitude = y / height;
+    for (let x = 0; x < width; x++) {
+      const u = x / width;
+      const n = smoothNoise(u * 18, latitude * 9) * .65 + smoothNoise(u * 39, latitude * 21) * .35;
+      let r = base.r, g = base.g, b = base.b;
+      if (name === "Earth") {
+        const polar = Math.abs(latitude - .5);
+        const land = n + .16 * Math.sin(u * 31 + latitude * 13) > .53;
+        if (polar > .43) { r = .82; g = .88; b = .94; }
+        else if (land) { r = .18 + n * .12; g = .28 + n * .24; b = .12 + n * .08; }
+        else { r = .025; g = .13 + n * .13; b = .34 + n * .22; }
+      } else if (gas) {
+        const bands = .78 + .22 * Math.sin(latitude * Math.PI * 2 * (name === "Jupiter" ? 22 : 14) + n * 3);
+        const storm = name === "Jupiter" && Math.pow((u - .72) / .075, 2) + Math.pow((latitude - .56) / .035, 2) < 1;
+        r *= bands; g *= bands; b *= bands;
+        if (storm) { r *= 1.25; g *= .72; b *= .55; }
+      } else {
+        const crater = .82 + .18 * n;
+        r *= crater; g *= crater; b *= crater;
+      }
+      const i = (y * width + x) * 4;
+      image.data[i] = Math.round(THREE.MathUtils.clamp(r, 0, 1) * 255);
+      image.data[i + 1] = Math.round(THREE.MathUtils.clamp(g, 0, 1) * 255);
+      image.data[i + 2] = Math.round(THREE.MathUtils.clamp(b, 0, 1) * 255);
+      image.data[i + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function makeEarthCloudTexture(): THREE.CanvasTexture {
+  const width = 512, height = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D is unavailable; cannot create cloud map.");
+  const image = context.createImageData(width, height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const n = smoothNoise(x / 13, y / 9) * .7 + smoothNoise(x / 31, y / 21) * .3;
+    const alpha = n > .58 ? Math.round(THREE.MathUtils.clamp((n - .58) * 430, 0, 150)) : 0;
+    const i = (y * width + x) * 4;
+    image.data[i] = 245; image.data[i + 1] = 249; image.data[i + 2] = 255; image.data[i + 3] = alpha;
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  return texture;
+}
+
+function makeAtmosphere(radius: number, color: number): THREE.Mesh {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { glowColor: { value: new THREE.Color(color) } },
+    vertexShader: `varying vec3 vNormal; varying vec3 vViewPosition;
+      void main(){ vec4 mvPosition=modelViewMatrix*vec4(position,1.0); vNormal=normalize(normalMatrix*normal); vViewPosition=-mvPosition.xyz; gl_Position=projectionMatrix*mvPosition; }`,
+    fragmentShader: `uniform vec3 glowColor; varying vec3 vNormal; varying vec3 vViewPosition;
+      void main(){ float fresnel=pow(1.0-max(dot(normalize(vNormal),normalize(vViewPosition)),0.0),2.6); gl_FragColor=vec4(glowColor, fresnel*0.52); }`,
+    transparent: true, blending: THREE.AdditiveBlending, side: THREE.BackSide, depthWrite: false
+  });
+  return new THREE.Mesh(new THREE.SphereGeometry(radius * 1.13, 40, 28), material);
+}
+
+function makeSaturnRings(): THREE.Mesh {
+  const geometry = new THREE.RingGeometry(1.25, 2.45, 128);
+  const positions = geometry.attributes.position;
+  const colors: number[] = [];
+  const color = new THREE.Color();
+  for (let i = 0; i < positions.count; i++) {
+    const radius = Math.sqrt(positions.getX(i) ** 2 + positions.getY(i) ** 2);
+    const band = .55 + .35 * Math.sin(radius * 95) + .1 * Math.sin(radius * 230);
+    color.setRGB(.72 * band, .64 * band, .48 * band);
+    colors.push(color.r, color.g, color.b);
+  }
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true, side: THREE.DoubleSide, roughness: .92,
+    transparent: true, opacity: .9, depthWrite: false
+  });
+  const ring = new THREE.Mesh(geometry, material);
+  ring.rotation.x = -Math.PI / 2.35;
+  return ring;
+}
 
 export class SolarSystem {
   readonly group = new THREE.Group();
@@ -26,15 +144,16 @@ export class SolarSystem {
 
   constructor() {
     this.sun = new THREE.Mesh(
-      new THREE.SphereGeometry(2.8, 48, 32),
+      new THREE.SphereGeometry(2.8, 64, 48),
       new THREE.MeshBasicMaterial({ color: 0xffc45c })
     );
     this.sun.name = "Sun";
     this.group.add(this.sun);
-    this.group.add(new THREE.PointLight(0xffe1ad, 1800, 250, 1.35));
+    const sunlight = new THREE.PointLight(0xffe1ad, 1800, 260, 1.35);
+    this.group.add(sunlight);
     const glow = new THREE.Mesh(
-      new THREE.SphereGeometry(3.35, 32, 24),
-      new THREE.MeshBasicMaterial({ color: 0xff9f43, transparent: true, opacity: .12, side: THREE.BackSide })
+      new THREE.SphereGeometry(3.35, 40, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff9f43, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false })
     );
     this.sun.add(glow);
     DEFINITIONS.forEach((definition) => this.addPlanet(definition));
@@ -43,33 +162,52 @@ export class SolarSystem {
   private addPlanet(definition: BodyDefinition): void {
     const pivot = new THREE.Group();
     this.group.add(pivot);
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(definition.radius, 32, 24),
-      new THREE.MeshStandardMaterial({ color: definition.color, roughness: .78, metalness: .02 })
-    );
+    const material = new THREE.MeshStandardMaterial({
+      map: makePlanetTexture(definition.name, definition.color),
+      color: 0xffffff,
+      roughness: definition.name === "Venus" ? .92 : .78,
+      metalness: 0
+    });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 64, 48), material);
     mesh.position.x = definition.orbitRadius;
     mesh.name = definition.name;
     pivot.add(mesh);
 
-    if (definition.name === "Saturn") {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(1.9, 2.8, 64),
-        new THREE.MeshStandardMaterial({ color: 0xc9b58e, side: THREE.DoubleSide, transparent: true, opacity: .78 })
+    let clouds: THREE.Mesh | undefined;
+    let atmosphere: THREE.Mesh | undefined;
+    if (definition.name === "Earth") {
+      clouds = new THREE.Mesh(
+        new THREE.SphereGeometry(definition.radius * 1.012, 48, 36),
+        new THREE.MeshStandardMaterial({ map: makeEarthCloudTexture(), transparent: true, opacity: .72, depthWrite: false, roughness: 1 })
       );
-      ring.rotation.x = Math.PI / 2.35;
-      mesh.add(ring);
+      mesh.add(clouds);
+      atmosphere = makeAtmosphere(definition.radius, 0x4d9dff);
+      mesh.add(atmosphere);
+    } else if (definition.name === "Venus") {
+      atmosphere = makeAtmosphere(definition.radius, 0xe9b77d);
+      mesh.add(atmosphere);
+    } else if (definition.name === "Mars") {
+      atmosphere = makeAtmosphere(definition.radius, 0xd87955);
+      mesh.add(atmosphere);
+    } else if (definition.name === "Saturn") {
+      mesh.add(makeSaturnRings());
+    } else if (definition.name === "Uranus" || definition.name === "Neptune") {
+      atmosphere = makeAtmosphere(definition.radius, definition.color);
+      mesh.add(atmosphere);
     }
 
+    if (definition.name === "Uranus") mesh.rotation.z = Math.PI * .48;
+
     const points: THREE.Vector3[] = [];
-    for (let i = 0; i <= 160; i++) {
-      const a = i / 160 * Math.PI * 2;
+    for (let i = 0; i <= 192; i++) {
+      const a = i / 192 * Math.PI * 2;
       points.push(new THREE.Vector3(Math.cos(a) * definition.orbitRadius, 0, Math.sin(a) * definition.orbitRadius));
     }
     this.group.add(new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(points),
       new THREE.LineBasicMaterial({ color: 0x34425f, transparent: true, opacity: .72 })
     ));
-    this.bodies.push({ definition, mesh, pivot });
+    this.bodies.push({ definition, mesh, pivot, clouds, atmosphere });
   }
 
   update(deltaSeconds: number, timeScale: number): void {
@@ -79,19 +217,37 @@ export class SolarSystem {
       const d = body.definition;
       body.pivot.rotation.y = -(this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
       body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
+      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
     }
   }
 
   reset(): void {
     this.simulationDays = 0;
-    for (const body of this.bodies) { body.pivot.rotation.y = 0; body.mesh.rotation.y = 0; }
+    this.sun.rotation.y = 0;
+    for (const body of this.bodies) {
+      body.pivot.rotation.y = 0;
+      body.mesh.rotation.y = 0;
+      if (body.clouds) body.clouds.rotation.y = 0;
+    }
   }
 
   dispose(): void {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
     this.group.traverse((object) => {
       const mesh = object as THREE.Mesh;
-      if (mesh.geometry) mesh.geometry.dispose();
-      if (mesh.material) (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) => m.dispose());
+      if (!mesh.isMesh) return;
+      geometries.add(mesh.geometry);
+      for (const material of (Array.isArray(mesh.material) ? mesh.material : [mesh.material])) {
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value && typeof value === "object" && (value as THREE.Texture).isTexture) textures.add(value as THREE.Texture);
+        }
+      }
     });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
+    textures.forEach((texture) => texture.dispose());
   }
 }
