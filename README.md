@@ -49,6 +49,12 @@ console.log(simulation.totalEnergy(), bodies);
 
 This physics module is currently a standalone simulation layer. The visual planets still use the simplified orbital animation in `SolarSystem`; coupling the physics state to the renderer is a later integration step.
 
+## Planet rendering (Build 003)
+
+The solar-system scene now creates procedural canvas-based surface maps for the planets, including stylized terrestrial terrain and gas-giant banding. Earth receives a separate animated cloud shell and a Fresnel-style atmospheric rim. Venus, Mars, Uranus, and Neptune receive subtle atmospheric rims, Saturn has a banded ring mesh, and Uranus is shown with a strongly tilted axis.
+
+These maps are generated locally in the browser; no external texture downloads are required. They are artistic educational approximations, not scientific surface datasets or physically based atmospheric scattering.
+
 ## Project structure
 
 - `src/core`: engine lifecycle
