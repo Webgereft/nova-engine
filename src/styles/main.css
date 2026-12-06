@@ -25,3 +25,5 @@ button,input{font:inherit}#app{min-height:100vh;display:flex;flex-direction:colu
 .body-item.selected{background:#142747;border-color:#315783;color:#edf5ff}.body-item.selected .body-icon{color:#8ed2ff;text-shadow:0 0 10px #4c9fff}.body-item:focus-visible,.control-btn:focus-visible{outline:2px solid #82bdff;outline-offset:2px}
 
 .sim-clock{display:flex;flex-direction:column;gap:7px;margin:15px 0 19px;padding:11px 10px;border:1px solid #1e2c49;background:#0b142a;border-radius:6px}.sim-clock span{font:8px 'DM Mono',monospace;color:#7185a8;letter-spacing:.1em}.sim-clock strong{font:11px 'DM Mono',monospace;color:#9bd0ff}
+
+.body-search-label{font:8px 'DM Mono',monospace;color:#7185a8;letter-spacing:.1em;margin:0 0 7px}.body-search{width:100%;margin-bottom:10px;padding:9px 10px;border:1px solid #263957;border-radius:5px;background:#0b142a;color:#dce9ff;font-size:11px;outline:none}.body-search:focus{border-color:#6caeff;box-shadow:0 0 0 2px #31578355}.body-search::placeholder{color:#5f7192}.body-empty{padding:10px;color:#7f91b2;font:10px 'DM Mono',monospace}
