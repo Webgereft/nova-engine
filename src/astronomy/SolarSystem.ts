@@ -58,7 +58,7 @@ export interface SolarTextureQuality {
 }
 
 const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
-  prefer4K: false, maxAnisotropy: 8, highResolutionBodies: ["Earth", "Jupiter", "Saturn"]
+  prefer4K: false, maxAnisotropy: 8, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
 };
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
@@ -101,7 +101,7 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
 const solarTextureTargets = new Map<string, THREE.Mesh>();
 
 function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
-  const width = 1024, height = 512;
+  const width = 2048, height = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext("2d");
@@ -151,7 +151,7 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
 }
 
 function makeEarthCloudTexture(): THREE.CanvasTexture {
-  const width = 512, height = 256;
+  const width = 1024, height = 512;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext("2d");
@@ -230,15 +230,16 @@ export class SolarSystem {
   constructor(textureQuality: Partial<SolarTextureQuality> = {}) {
     this.textureQuality = { ...DEFAULT_TEXTURE_QUALITY, ...textureQuality };
     const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 96, 64), sunMaterial);
+    this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 128, 96), sunMaterial);
     this.sun.name = "Sun";
     const sunLoader = new THREE.TextureLoader();
     sunLoader.setCrossOrigin("anonymous");
     sunLoader.load(
-      "https://www.solarsystemscope.com/textures/download/2k_sun.jpg",
+      "https://www.solarsystemscope.com/textures/download/4k_sun.jpg",
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
         sunMaterial.map = texture;
         sunMaterial.needsUpdate = true;
       },
@@ -290,7 +291,7 @@ export class SolarSystem {
       roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
     });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 96, 64), material);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 128, 96), material);
     // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
     solarTextureTargets.set(definition.name, mesh);
     mesh.castShadow = true;
