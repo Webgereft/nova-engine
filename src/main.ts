@@ -66,6 +66,14 @@ function focusBody(object: THREE.Object3D, radius = 1): void {
   view.controls.update();
 }
 
+function catalogObjectName(object: THREE.Object3D): string | undefined {
+  let current: THREE.Object3D | null = object;
+  while (current) {
+    if (entries.some((entry) => entry.name === current!.name)) return current.name;
+    current = current.parent;
+  }
+  return undefined;
+}
 function selectBody(name: string): void {
   list!.querySelectorAll<HTMLButtonElement>(".body-item").forEach((button) => {
     const active = button.dataset.bodyName === name;
@@ -123,7 +131,8 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
   raycaster.setFromCamera(pointer, view.camera);
   const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh), ...solarSystem.moons, ...view.cosmicCatalog.objects], true);
   if (!hits.length) return;
-  const entry = entries.find((item) => item.name === hits[0].object.name);
+  const hitName = hits.map((hit) => catalogObjectName(hit.object)).find((name) => name !== undefined);
+  const entry = entries.find((item) => item.name === hitName);
   if (entry) {
     selectBody(entry.name);
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
