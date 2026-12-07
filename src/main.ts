@@ -22,8 +22,8 @@ const zoomIn = document.querySelector<HTMLButtonElement>("#zoom-in");
 const zoomOut = document.querySelector<HTMLButtonElement>("#zoom-out");
 const zoomHome = document.querySelector<HTMLButtonElement>("#zoom-home");
 const nasaModeButton = document.querySelector<HTMLButtonElement>("#nasa-mode-toggle");
-const nasaEyesFrame = document.querySelector<HTMLIFrameElement>("#nasa-eyes-frame");
-if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty || !zoomIn || !zoomOut || !zoomHome || !nasaModeButton || !nasaEyesFrame) {
+
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty || !zoomIn || !zoomOut || !zoomHome || !nasaModeButton) {
   throw new Error("NOVA ENGINE: required application elements are missing.");
 }
 
@@ -153,14 +153,7 @@ const zoomCamera = (factor: number): void => {
 zoomIn.addEventListener("click", () => zoomCamera(0.8));
 zoomOut.addEventListener("click", () => zoomCamera(1.25));
 nasaModeButton.addEventListener("click", () => {
-  const enabled = nasaEyesFrame.hidden;
-  nasaEyesFrame.hidden = !enabled;
-  host.hidden = enabled;
-  document.querySelector(".legend")?.toggleAttribute("hidden", enabled);
-  document.querySelector(".scene-zoom")?.toggleAttribute("hidden", enabled);
-  nasaModeButton.textContent = enabled ? "← RETURN TO NOVA ENGINE" : "↗ SWITCH TO NASA EYES · REAL DATA";
-  const sceneLabel = document.querySelector(".scene-label");
-  if (sceneLabel) sceneLabel.querySelector("span")!.textContent = enabled ? "NASA JPL REAL-DATA SIMULATION" : "LIVE SIMULATION";
+  window.open("https://eyes.nasa.gov/apps/solar-system/#/home", "_blank", "noopener,noreferrer");
 });
 zoomHome.addEventListener("click", () => {
   view.controls.target.set(0, 0, 0);
