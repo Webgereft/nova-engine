@@ -303,7 +303,7 @@ export class SolarSystem {
   readonly group = new THREE.Group();
   readonly bodies: CelestialBody[] = [];
   readonly moons: THREE.Mesh[] = [];
-  private readonly moonOrbits: Array<{ mesh: THREE.Mesh; angle: number; speed: number }> = [];
+  private readonly moonOrbits: Array<{ mesh: THREE.Group; angle: number; speed: number }> = [];
   readonly sun: THREE.Mesh;
   private simulationDays = 0;
   private readonly textureQuality: SolarTextureQuality;
