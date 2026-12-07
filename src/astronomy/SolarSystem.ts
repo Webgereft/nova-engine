@@ -292,18 +292,31 @@ function makeSaturnRings(): THREE.Mesh {
   // High-resolution Saturn ring transparency map; retain procedural banding if it fails.
   const ringLoader = new THREE.TextureLoader();
   ringLoader.setCrossOrigin("anonymous");
-  ringLoader.load(
-    "https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png",
-    (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      material.map = texture;
-      material.alphaMap = texture;
-      material.transparent = true;
-      material.needsUpdate = true;
-    },
-    undefined,
-    () => console.warn("NOVA ENGINE: Saturn ring map unavailable; procedural rings retained.")
-  );
+  const ringMaps = ["8k_saturn_ring_alpha.png", "4k_saturn_ring_alpha.png", "2k_saturn_ring_alpha.png"];
+  const ringHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const loadRingMap = (mapIndex: number, hostIndex = 0): void => {
+    if (mapIndex >= ringMaps.length) {
+      console.warn("NOVA ENGINE: Saturn ring map unavailable; procedural rings retained.");
+      return;
+    }
+    if (hostIndex >= ringHosts.length) {
+      loadRingMap(mapIndex + 1, 0);
+      return;
+    }
+    ringLoader.load(
+      `https://${ringHosts[hostIndex]}/textures/download/${ringMaps[mapIndex]}`,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        material.map = texture;
+        material.alphaMap = texture;
+        material.transparent = true;
+        material.needsUpdate = true;
+      },
+      undefined,
+      () => loadRingMap(mapIndex, hostIndex + 1)
+    );
+  };
+  loadRingMap(0);
   const ring = new THREE.Mesh(geometry, material);
   ring.receiveShadow = true;
   ring.rotation.x = -Math.PI / 2.35;
@@ -458,20 +471,35 @@ export class SolarSystem {
       // Keep the procedural map visible while the remote image loads or if it fails.
       const cloudLoader = new THREE.TextureLoader();
       cloudLoader.setCrossOrigin("anonymous");
-      cloudLoader.load(
-        "https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg",
-        (texture) => {
-          texture.colorSpace = THREE.SRGBColorSpace;
-          texture.wrapS = THREE.RepeatWrapping;
-          texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
-          const previous = cloudMaterial.map;
-          cloudMaterial.map = texture;
-          cloudMaterial.needsUpdate = true;
-          previous?.dispose();
-        },
-        undefined,
-        () => console.warn("NOVA ENGINE: real Earth cloud map unavailable; procedural cloud layer retained.")
-      );
+      const cloudMaps = this.textureQuality.maxTextureSize >= 8192 && this.textureQuality.prefer4K
+        ? ["8k_earth_clouds.jpg", "4k_earth_clouds.jpg", "2k_earth_clouds.jpg"]
+        : ["4k_earth_clouds.jpg", "2k_earth_clouds.jpg"];
+      const cloudHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+      const loadCloudMap = (mapIndex: number, hostIndex = 0): void => {
+        if (mapIndex >= cloudMaps.length) {
+          console.warn("NOVA ENGINE: real Earth cloud map unavailable; procedural cloud layer retained.");
+          return;
+        }
+        if (hostIndex >= cloudHosts.length) {
+          loadCloudMap(mapIndex + 1, 0);
+          return;
+        }
+        cloudLoader.load(
+          `https://${cloudHosts[hostIndex]}/textures/download/${cloudMaps[mapIndex]}`,
+          (texture) => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
+            const previous = cloudMaterial.map;
+            cloudMaterial.map = texture;
+            cloudMaterial.needsUpdate = true;
+            previous?.dispose();
+          },
+          undefined,
+          () => loadCloudMap(mapIndex, hostIndex + 1)
+        );
+      };
+      loadCloudMap(0);
       mesh.add(clouds);
       atmosphere = makeAtmosphere(definition.radius, 0x4d9dff);
       mesh.add(atmosphere);
