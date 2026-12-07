@@ -34,7 +34,8 @@ const mobileGraphics = window.matchMedia("(max-width: 700px)").matches;
 const solarSystem = new SolarSystem({
   // Avoid 4K texture upload on mobile; use it only where the reported GPU limit supports it.
   prefer4K: !mobileGraphics && view.renderer.capabilities.maxTextureSize >= 4096,
-  maxAnisotropy: view.renderer.capabilities.getMaxAnisotropy()
+  maxAnisotropy: view.renderer.capabilities.getMaxAnisotropy(),
+  maxTextureSize: view.renderer.capabilities.maxTextureSize
 });
 view.scene.add(solarSystem.group);
 const physics = new PhysicsRenderBridge(createEarthSunDemo(), solarSystem);
