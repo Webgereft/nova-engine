@@ -129,8 +129,8 @@ for (const entry of entries) {
     const moon = solarSystem.moons.find((item) => item.name === entry.name);
     const cosmic = view.cosmicCatalog.objects.find((item) => item.name === entry.name);
     if (body) focusBody(body.mesh, body.definition.radius);
-    else if (moon) focusBody(moon, moon.geometry.parameters.radius);
-    else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
+    else if (moon) focusBody(moon, 0.25);
+    else if (cosmic) focusBody(cosmic, 1);
     else focusBody(solarSystem.sun, 2.8);
     if (entry.name === "Earth") { earthRoadMode = true; void loadEarthRoads(); }
     else { earthRoadMode = false; earthRoadOverlay.clear(); }
