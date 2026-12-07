@@ -428,9 +428,10 @@ export class SolarSystem {
   readonly group = new THREE.Group();
   readonly bodies: CelestialBody[] = [];
   readonly moons: THREE.Mesh[] = [];
-  private readonly moonOrbits: Array<{ mesh: THREE.Group; angle: number; speed: number }> = [];
+  private readonly moonOrbits: Array<{ mesh: THREE.Group; body: THREE.Mesh; angle: number; speed: number }> = [];
   readonly sun: THREE.Mesh;
   private simulationDays = 0;
+  private ephemerisEpochMs = Date.now();
   private readonly textureQuality: SolarTextureQuality;
 
   constructor(textureQuality: Partial<SolarTextureQuality> = {}) {
@@ -531,7 +532,8 @@ export class SolarSystem {
       orbit.add(moonMesh);
       parent.mesh.add(orbit);
       this.moons.push(moonMesh);
-      this.moonOrbits.push({ mesh: orbit, angle: 0, speed: (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
+      const direction = moon.name === "Triton" ? -1 : 1;
+      this.moonOrbits.push({ mesh: orbit, body: moonMesh, angle: 0, speed: direction * (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
     }
   }
 
@@ -553,8 +555,10 @@ export class SolarSystem {
     // Earth's city lights are loaded as real imagery and shown as an emissive overlay.
     // Keep the map 4K-first to limit GPU memory; use 2K if the high-res map is unavailable.
     if (definition.name === "Earth") {
-      material.emissive = new THREE.Color(0xffffff);
-      material.emissiveIntensity = 1.15;
+      // City lights are composited only on the night side in the custom shader below.
+      // A white emissive base makes the entire day map glow pale/white, washing out continents.
+      material.emissive.set(0x000000);
+      material.emissiveIntensity = 0;
       const nightLoader = new THREE.TextureLoader();
       nightLoader.setCrossOrigin("anonymous");
       const nightMaps = ["4k_earth_nightmap.jpg", "2k_earth_nightmap.jpg"];
@@ -702,12 +706,14 @@ export class SolarSystem {
   }
 
   /** Simulation epoch: wall-clock UTC plus the currently simulated day offset. */
-  get ephemerisDate(): Date { return new Date(Date.now() + this.simulationDays * 86400000); }
+  get ephemerisDate(): Date { return new Date(this.ephemerisEpochMs + this.simulationDays * 86400000); }
 
   update(deltaSeconds: number, timeScale: number): void {
-    const simulatedDays = deltaSeconds * timeScale * 18;
+    // 1.0× means one simulated second per real second. Convert to days only here;
+    // all orbital and spin rates below then follow their catalog periods consistently.
+    const simulatedDays = deltaSeconds * timeScale / 86400;
     this.simulationDays += simulatedDays;
-    this.sun.rotation.y += deltaSeconds * .12;
+    this.sun.rotation.y += simulatedDays * (Math.PI * 2) / 25.05;
     const ephemerisDate = this.ephemerisDate;
     const earth = this.bodies.find((body) => body.definition.name === "Earth");
     if (earth) {
@@ -752,11 +758,13 @@ export class SolarSystem {
       // remain visibly exaggerated schematic models, not Horizons states.
       moon.angle += simulatedDays * moon.speed;
       moon.mesh.rotation.y = moon.angle;
+      moon.body.rotation.y = moon.angle;
     }
   }
 
   reset(): void {
     this.simulationDays = 0;
+    this.ephemerisEpochMs = Date.now();
     this.sun.rotation.y = 0;
     for (const body of this.bodies) {
       body.pivot.rotation.y = 0;
@@ -765,7 +773,7 @@ export class SolarSystem {
       body.mesh.rotation.y = 0;
       if (body.clouds) body.clouds.rotation.y = 0;
     }
-    for (const moon of this.moonOrbits) { moon.angle = 0; moon.mesh.rotation.y = 0; }
+    for (const moon of this.moonOrbits) { moon.angle = 0; moon.mesh.rotation.y = 0; moon.body.rotation.y = 0; }
   }
 
   dispose(): void {
