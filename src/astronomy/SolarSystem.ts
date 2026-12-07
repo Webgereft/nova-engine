@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as THREE from "three";\nimport { jplApproximatePosition, jplApproximateSemiMajorAxisAU } from "./JPLApproximatePositions";
 
 export interface BodyDefinition {
   name: string; type: string; radius: number; orbitRadius: number;
@@ -643,16 +643,31 @@ export class SolarSystem {
     if (definition.name === "Uranus") mesh.rotation.z = Math.PI * .48;
 
     const points: THREE.Vector3[] = [];
-    for (let i = 0; i <= 256; i++) {
-      const anomaly = i / 256 * Math.PI * 2;
-      const radius = definition.orbitRadius * (1 - definition.eccentricity ** 2) / (1 + definition.eccentricity * Math.cos(anomaly));
-      points.push(new THREE.Vector3(Math.cos(anomaly) * radius, 0, Math.sin(anomaly) * radius));
+    const jplAxis = jplApproximateSemiMajorAxisAU(definition.name);
+    if (jplAxis) {
+      // Draw the same JPL Kepler solution used to place the body, rather than a made-up circular track.
+      const epoch = new Date();
+      const visualScale = definition.orbitRadius / jplAxis;
+      for (let i = 0; i <= 256; i++) {
+        const sampleDate = new Date(epoch.getTime() + i / 256 * definition.orbitPeriod * 365.25 * 86400000);
+        const positionAU = jplApproximatePosition(definition.name, sampleDate);
+        if (positionAU) points.push(new THREE.Vector3(positionAU.x, positionAU.z, positionAU.y).multiplyScalar(visualScale));
+      }
+    } else {
+      // Pluto/Ceres currently have no JPL table-1 fit in this lightweight module.
+      // Keep their legacy orbit visibly separate from the JPL-calculated eight planets.
+      for (let i = 0; i <= 256; i++) {
+        const anomaly = i / 256 * Math.PI * 2;
+        const radius = definition.orbitRadius * (1 - definition.eccentricity ** 2) / (1 + definition.eccentricity * Math.cos(anomaly));
+        points.push(new THREE.Vector3(Math.cos(anomaly) * radius, 0, Math.sin(anomaly) * radius));
+      }
     }
     const orbit = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(points),
-      new THREE.LineBasicMaterial({ color: 0x34425f, transparent: true, opacity: .72 })
+      new THREE.LineBasicMaterial({ color: jplAxis ? 0x526a9a : 0x34425f, transparent: true, opacity: .72 })
     );
-    orbit.rotation.x = definition.inclination;
+    if (!jplAxis) orbit.rotation.x = definition.inclination;
+    orbit.name = jplAxis ? definition.name + "_JPL_APPROX_ORBIT" : definition.name + "_LEGACY_ORBIT";
     this.group.add(orbit);
     this.bodies.push({ definition, mesh, pivot, clouds, atmosphere });
   }
@@ -660,22 +675,34 @@ export class SolarSystem {
   update(deltaSeconds: number, timeScale: number): void {
     this.simulationDays += deltaSeconds * timeScale * 18;
     this.sun.rotation.y += deltaSeconds * .12;
+    const ephemerisDate = new Date(Date.now() + this.simulationDays * 86400000);
     for (const body of this.bodies) {
       const d = body.definition;
-      const meanAnomaly = (this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
-      let eccentricAnomaly = meanAnomaly;
-      for (let iteration = 0; iteration < 5; iteration++) {
-        eccentricAnomaly -= (eccentricAnomaly - d.eccentricity * Math.sin(eccentricAnomaly) - meanAnomaly) /
-          (1 - d.eccentricity * Math.cos(eccentricAnomaly));
+      const jplPosition = jplApproximatePosition(d.name, ephemerisDate);
+      const jplAxis = jplApproximateSemiMajorAxisAU(d.name);
+      if (jplPosition && jplAxis) {
+        // Planet coordinates come from JPL's time-dependent elements in AU.
+        // Scene distances are compressed/exaggerated for navigation, but the
+        // direction, orbital phase, eccentricity and inclination are preserved.
+        const visualScale = d.orbitRadius / jplAxis;
+        body.mesh.position.set(jplPosition.x, jplPosition.z, jplPosition.y).multiplyScalar(visualScale);
+        body.pivot.rotation.set(0, 0, 0);
+      } else {
+        const meanAnomaly = (this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
+        let eccentricAnomaly = meanAnomaly;
+        for (let iteration = 0; iteration < 5; iteration++) {
+          eccentricAnomaly -= (eccentricAnomaly - d.eccentricity * Math.sin(eccentricAnomaly) - meanAnomaly) /
+            (1 - d.eccentricity * Math.cos(eccentricAnomaly));
+        }
+        const trueAnomaly = 2 * Math.atan2(
+          Math.sqrt(1 + d.eccentricity) * Math.sin(eccentricAnomaly / 2),
+          Math.sqrt(1 - d.eccentricity) * Math.cos(eccentricAnomaly / 2)
+        );
+        const orbitalDistance = d.orbitRadius * (1 - d.eccentricity * Math.cos(eccentricAnomaly));
+        body.mesh.position.x = orbitalDistance;
+        body.pivot.rotation.y = -trueAnomaly;
+        body.pivot.rotation.x = d.inclination;
       }
-      const trueAnomaly = 2 * Math.atan2(
-        Math.sqrt(1 + d.eccentricity) * Math.sin(eccentricAnomaly / 2),
-        Math.sqrt(1 - d.eccentricity) * Math.cos(eccentricAnomaly / 2)
-      );
-      const orbitalDistance = d.orbitRadius * (1 - d.eccentricity * Math.cos(eccentricAnomaly));
-      body.mesh.position.x = orbitalDistance;
-      body.pivot.rotation.y = -trueAnomaly;
-      body.pivot.rotation.x = d.inclination;
       body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
       if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
     }
