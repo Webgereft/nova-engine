@@ -72,13 +72,29 @@ engine.add({
 });
 engine.add(view);
 
+let focusAnimationFrame = 0;
 function focusBody(object: THREE.Object3D, radius = 1): void {
+  cancelAnimationFrame(focusAnimationFrame);
   const target = object.getWorldPosition(new THREE.Vector3());
-  const direction = view.camera.position.clone().sub(view.controls.target).normalize();
-  const distance = object.name === "Earth" ? 1.65 : Math.max(radius * 5, 8);
-  view.controls.target.copy(target);
-  view.camera.position.copy(target).addScaledVector(direction, distance);
-  view.controls.update();
+  const startPosition = view.camera.position.clone();
+  const startTarget = view.controls.target.clone();
+  const direction = startPosition.clone().sub(startTarget).normalize();
+  if (direction.lengthSq() < 0.001) direction.set(0, 0.35, 1).normalize();
+  const distance = object.name === "Earth"
+    ? 1.65
+    : Math.max(radius * 5.2, radius + view.controls.minDistance * 1.8);
+  const endPosition = target.clone().addScaledVector(direction, distance);
+  const duration = 1400;
+  const startTime = performance.now();
+  const animateFocus = (now: number): void => {
+    const raw = Math.min(1, (now - startTime) / duration);
+    const eased = raw * raw * (3 - 2 * raw);
+    view.controls.target.lerpVectors(startTarget, target, eased);
+    view.camera.position.lerpVectors(startPosition, endPosition, eased);
+    view.controls.update();
+    if (raw < 1) focusAnimationFrame = requestAnimationFrame(animateFocus);
+  };
+  focusAnimationFrame = requestAnimationFrame(animateFocus);
 }
 
 function catalogObjectName(object: THREE.Object3D): string | undefined {
@@ -225,4 +241,4 @@ window.addEventListener("keydown", (event) => {
 engine.start();
 const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
 if (startupOverlay) { startupOverlay.dataset.ready = "true"; startupOverlay.remove(); }
-window.addEventListener("beforeunload", () => { engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
+window.addEventListener("beforeunload", () => { cancelAnimationFrame(focusAnimationFrame); engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
