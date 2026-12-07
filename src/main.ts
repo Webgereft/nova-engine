@@ -133,7 +133,8 @@ function planetaryPositionStats(body: typeof solarSystem.bodies[number]): string
   const name = body.definition.name;
   const axisAU = jplApproximateSemiMajorAxisAU(name);
   const position = jplApproximatePosition(name, solarSystem.ephemerisDate);
-  const error = jplApproximateNominalError(name);\n  const physical = PHYSICAL_CATALOG[name];
+  const error = jplApproximateNominalError(name);
+  const physical = PHYSICAL_CATALOG[name];
   const date = solarSystem.ephemerisDate.toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const provenance = axisAU && position
     ? `<div><span>POSITION SOURCE</span><strong>JPL SSD · Approximate Kepler</strong></div><div><span>EPHEMERIS EPOCH</span><strong>${date}</strong></div><div><span>REFERENCE FRAME</span><strong>J2000 mean ecliptic</strong></div><div><span>SEMIMAJOR AXIS</span><strong>${axisAU.toFixed(6)} AU</strong></div><div><span>HELIOCENTRIC XYZ</span><strong>${position.x.toFixed(6)}, ${position.y.toFixed(6)}, ${position.z.toFixed(6)} AU</strong></div><div><span>RANGE</span><strong>${position.length().toFixed(6)} AU</strong></div><div><span>JPL NOMINAL ERRORS</span><strong>λ ${error?.longitudeArcsec}″ · φ ${error?.latitudeArcsec}″ · range ${error?.distance1000Km}×1000 km</strong></div><div><span>SCENE SCALE</span><strong>Uniform AU scaling</strong></div>`
