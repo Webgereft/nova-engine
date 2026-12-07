@@ -552,7 +552,9 @@ export class SolarSystem {
             texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
             material.userData.novaNightMap = texture;
             material.onBeforeCompile = (shader) => {
-              shader.uniforms.novaNightMap = { value: texture };\n              shader.uniforms.novaSunDirection = { value: new THREE.Vector3(1, 0, 0) };\n              material.userData.novaNightShader = shader;
+              shader.uniforms.novaNightMap = { value: texture };
+              shader.uniforms.novaSunDirection = { value: new THREE.Vector3(1, 0, 0) };
+              material.userData.novaNightShader = shader;
               shader.fragmentShader = shader.fragmentShader.replace(
                 "#include <common>",
                 "#include <common>\
@@ -561,7 +563,8 @@ export class SolarSystem {
                 "#include <map_fragment>",
                 `#include <map_fragment>
                 vec3 novaCityLights = texture2D(novaNightMap, vMapUv).rgb;
-                float novaSunDot = dot(normalize(normal), normalize(mat3(viewMatrix) * novaSunDirection));\n                float novaNightMask = 1.0 - smoothstep(-0.15, 0.35, novaSunDot);
+                float novaSunDot = dot(normalize(normal), normalize(mat3(viewMatrix) * novaSunDirection));
+                float novaNightMask = 1.0 - smoothstep(-0.15, 0.35, novaSunDot);
                 diffuseColor.rgb = mix(diffuseColor.rgb, novaCityLights * 2.0, novaNightMask);`
               );
             };
