@@ -78,7 +78,24 @@ const REAL_TEXTURES: Record<string, string> = {
   Jupiter: "2k_jupiter.jpg",
   Saturn: "2k_saturn.jpg",
   Uranus: "2k_uranus.jpg",
-  Neptune: "2k_neptune.jpg"
+  Neptune: "2k_neptune.jpg",
+  Pluto: "2k_pluto.jpg",
+  Ceres: "2k_ceres.jpg",
+  Moon: "2k_moon.jpg",
+  Phobos: "2k_phobos.jpg",
+  Deimos: "2k_deimos.jpg",
+  Io: "2k_io.jpg",
+  Europa: "2k_europa.jpg",
+  Ganymede: "2k_ganymede.jpg",
+  Callisto: "2k_callisto.jpg",
+  Mimas: "2k_mimas.jpg",
+  Enceladus: "2k_enceladus.jpg",
+  Titan: "2k_titan.jpg",
+  Rhea: "2k_rhea.jpg",
+  Titania: "2k_titania.jpg",
+  Oberon: "2k_oberon.jpg",
+  Triton: "2k_triton.jpg",
+  Charon: "2k_charon.jpg"
 };
 
 export interface SolarTextureQuality {
@@ -350,7 +367,9 @@ export class SolarSystem {
       const orbit = new THREE.Group();
       orbit.name = moon.name + "_ORBIT";
       const moonMaterial = new THREE.MeshStandardMaterial({ color: moon.color, roughness: .96, metalness: 0 });
-      const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 32, 24), moonMaterial);
+      const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 64, 48), moonMaterial);
+      solarTextureTargets.set(moon.name, moonMesh);
+      loadRealPlanetTexture(moon.name, new THREE.Texture(), this.textureQuality);
       moonMesh.name = moon.name;
       moonMesh.position.x = moon.orbitRadius;
       moonMesh.castShadow = true;
