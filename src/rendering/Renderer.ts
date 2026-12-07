@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { EngineModule } from "../core/Engine";
-import { createSceneVisualLayer } from "../scene/SceneVisualLayer";
+import { createSceneVisualLayer } from "../scene/SceneVisualLayer";\nimport { CosmicCatalogLayer } from "../astronomy/CosmicCatalog";
 import { rendererPixelRatio, renderResolution } from "./RenderResolution";
 import { DEFAULT_SOLAR_SYSTEM_FRAME, applyCameraFrame } from "./SceneCameraFraming";
 
@@ -28,7 +28,7 @@ export class Renderer implements EngineModule {
   private readonly clearKeys = (): void => { this.pressedKeys.clear(); };
   private fpsElapsed = 0;
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
-  private readonly backgroundVisuals = createSceneVisualLayer();
+  private readonly backgroundVisuals = createSceneVisualLayer();\n  readonly cosmicCatalog = new CosmicCatalogLayer();
   private deepFieldTexture?: THREE.Texture;
   private backgroundImageEnabled = true;
 
@@ -105,7 +105,7 @@ export class Renderer implements EngineModule {
     keyLight.shadow.camera.bottom = -70;
     keyLight.shadow.bias = -0.00015;
     this.scene.add(keyLight);
-    this.scene.add(this.backgroundVisuals.group);
+    this.scene.add(this.backgroundVisuals.group);\n    this.scene.add(this.cosmicCatalog.group);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
   }
@@ -179,7 +179,7 @@ export class Renderer implements EngineModule {
     window.removeEventListener("keyup", this.keyUp);
     window.removeEventListener("blur", this.clearKeys);
     this.pressedKeys.clear();
-    this.backgroundVisuals.dispose();
+    this.backgroundVisuals.dispose();\n    this.cosmicCatalog.dispose();
     this.deepFieldTexture?.dispose();
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
