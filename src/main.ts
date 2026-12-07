@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
 import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
+import { GooglePhotorealisticEarth } from "./earth/GooglePhotorealisticTiles";
 import { PHYSICAL_CATALOG } from "./astronomy/PhysicalCatalog";
 import { jplApproximatePosition, jplApproximateSemiMajorAxisAU, jplApproximateNominalError } from "./astronomy/JPLApproximatePositions";
 import { EarthRoadOverlay } from "./astronomy/EarthRoadOverlay";
@@ -32,6 +33,62 @@ if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !s
 
 const engine = new Engine();
 const view = new Renderer(host);
+
+// Optional Google Maps Platform 3D Earth mode. Google content is rendered by
+// Cesium directly under provider terms; it is never converted into local maps.
+const googleEarthKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? "";
+const sceneWrap = host.parentElement;
+const googleEarthButton = document.createElement("button");
+googleEarthButton.type = "button";
+googleEarthButton.className = "control-btn";
+googleEarthButton.textContent = "Google 3D Earth";
+googleEarthButton.title = googleEarthKey
+  ? "Open Google's photorealistic 3D Earth tiles"
+  : "Set VITE_GOOGLE_MAPS_API_KEY to enable Google 3D Earth";
+googleEarthButton.style.position = "absolute";
+googleEarthButton.style.top = "14px";
+googleEarthButton.style.right = "14px";
+googleEarthButton.style.zIndex = "20";
+googleEarthButton.style.background = "rgba(10,18,38,.92)";
+googleEarthButton.style.color = "#dbeafe";
+googleEarthButton.style.border = "1px solid rgba(120,160,230,.45)";
+sceneWrap?.append(googleEarthButton);
+const googleEarthContainer = document.createElement("div");
+googleEarthContainer.id = "google-photorealistic-earth";
+googleEarthContainer.style.position = "absolute";
+googleEarthContainer.style.inset = "0";
+googleEarthContainer.style.zIndex = "10";
+googleEarthContainer.style.display = "none";
+googleEarthContainer.style.background = "#020617";
+sceneWrap?.append(googleEarthContainer);
+const googleEarth = new GooglePhotorealisticEarth(googleEarthContainer, googleEarthKey);
+let googleEarthMode = false;
+googleEarthButton.addEventListener("click", async () => {
+  if (googleEarthMode) {
+    googleEarthMode = false;
+    googleEarth.dispose();
+    googleEarthContainer.style.display = "none";
+    view.renderer.domElement.style.display = "";
+    googleEarthButton.textContent = "Google 3D Earth";
+    return;
+  }
+  googleEarthButton.disabled = true;
+  googleEarthButton.textContent = "Loading Google Earth…";
+  try {
+    await googleEarth.start();
+    googleEarthMode = true;
+    view.renderer.domElement.style.display = "none";
+    googleEarthContainer.style.display = "block";
+    googleEarthButton.textContent = "Back to Solar System";
+  } catch (error) {
+    googleEarth.dispose();
+    googleEarthButton.textContent = "Google 3D Earth";
+    const message = error instanceof Error ? error.message : String(error);
+    showBody("Google 3D Earth unavailable", "MAP TILE VIEWER", message, "🌍");
+  } finally {
+    googleEarthButton.disabled = false;
+  }
+});
 const mobileGraphics = window.matchMedia("(max-width: 700px)").matches;
 const solarSystem = new SolarSystem({
   // Avoid 4K texture upload on mobile; use it only where the reported GPU limit supports it.
@@ -287,4 +344,4 @@ window.addEventListener("keydown", (event) => {
 engine.start();
 const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
 if (startupOverlay) { startupOverlay.dataset.ready = "true"; startupOverlay.remove(); }
-window.addEventListener("beforeunload", () => { cancelAnimationFrame(focusAnimationFrame); engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
+window.addEventListener("beforeunload", () => { cancelAnimationFrame(focusAnimationFrame); googleEarth.dispose(); engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
