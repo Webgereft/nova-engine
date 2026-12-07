@@ -94,7 +94,11 @@ for (const entry of entries) {
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     selectBody(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
+    const moon = solarSystem.moons.find((item) => item.name === entry.name);
+    const cosmic = view.cosmicCatalog.objects.find((item) => item.name === entry.name);
     if (body) focusBody(body.mesh, body.definition.radius);
+    else if (moon) focusBody(moon, moon.geometry.parameters.radius);
+    else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
     else focusBody(solarSystem.sun, 2.8);
   });
   list.appendChild(button);
