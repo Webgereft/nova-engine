@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { EngineModule } from "../core/Engine";
-import { createSceneVisualLayer } from "../scene/SceneVisualLayer";\nimport { CosmicCatalogLayer } from "../astronomy/CosmicCatalog";
+import { CosmicCatalogLayer } from "../astronomy/CosmicCatalog";
 import { rendererPixelRatio, renderResolution } from "./RenderResolution";
 import { DEFAULT_SOLAR_SYSTEM_FRAME, applyCameraFrame } from "./SceneCameraFraming";
 
@@ -28,24 +28,15 @@ export class Renderer implements EngineModule {
   private readonly clearKeys = (): void => { this.pressedKeys.clear(); };
   private fpsElapsed = 0;
   private readonly fpsElement = document.querySelector<HTMLElement>("#fps");
-  private readonly backgroundVisuals = createSceneVisualLayer();\n  readonly cosmicCatalog = new CosmicCatalogLayer();
+  readonly cosmicCatalog = new CosmicCatalogLayer();
   private deepFieldTexture?: THREE.Texture;
   private backgroundImageEnabled = true;
 
   constructor(host: HTMLElement) {
     this.host = host;
     this.scene.background = new THREE.Color(0x050816);
-    // NASA Hubble Deep Field: real telescope imagery of distant galaxies.
-    new THREE.TextureLoader().load(
-      "https://science.nasa.gov/wp-content/uploads/2023/06/hubble-deep-field-jpeg.webp",
-      (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        this.deepFieldTexture = texture;
-        if (this.backgroundImageEnabled) this.scene.background = texture;
-      },
-      undefined,
-      () => console.warn("NOVA ENGINE: Hubble Deep Field image unavailable; procedural starfield remains active.")
-    );
+    // Pure black space background: no starfield texture, image, or procedural backdrop.
+    this.scene.background = new THREE.Color(0x000000);
     this.camera.position.copy(DEFAULT_SOLAR_SYSTEM_FRAME.position);
     this.camera.fov = DEFAULT_SOLAR_SYSTEM_FRAME.fov;
     this.camera.updateProjectionMatrix();
@@ -105,7 +96,7 @@ export class Renderer implements EngineModule {
     keyLight.shadow.camera.bottom = -70;
     keyLight.shadow.bias = -0.00015;
     this.scene.add(keyLight);
-    this.scene.add(this.backgroundVisuals.group);\n    this.scene.add(this.cosmicCatalog.group);
+    this.scene.add(this.cosmicCatalog.group);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
   }
@@ -143,7 +134,6 @@ export class Renderer implements EngineModule {
   }
 
   update(deltaSeconds: number): void {
-    this.backgroundVisuals.update(deltaSeconds);
     const direction = new THREE.Vector3(
       (this.pressedKeys.has("d") ? 1 : 0) - (this.pressedKeys.has("a") ? 1 : 0),
       (this.pressedKeys.has("e") ? 1 : 0) - (this.pressedKeys.has("q") ? 1 : 0),
@@ -179,7 +169,7 @@ export class Renderer implements EngineModule {
     window.removeEventListener("keyup", this.keyUp);
     window.removeEventListener("blur", this.clearKeys);
     this.pressedKeys.clear();
-    this.backgroundVisuals.dispose();\n    this.cosmicCatalog.dispose();
+    this.cosmicCatalog.dispose();
     this.deepFieldTexture?.dispose();
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh;
