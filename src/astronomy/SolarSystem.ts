@@ -377,6 +377,7 @@ export class SolarSystem {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 128, 96), material);
     // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
     solarTextureTargets.set(definition.name, mesh);
+    mesh.userData.radius = definition.radius;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.position.x = definition.orbitRadius;
