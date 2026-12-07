@@ -53,6 +53,7 @@ export class Renderer implements EngineModule {
     this.applyResolution(host.clientWidth, host.clientHeight, mobile);
     console.info(`NOVA ENGINE GPU limits: max texture ${this.renderer.capabilities.maxTextureSize}px, max anisotropy ${this.renderer.capabilities.getMaxAnisotropy()}x`);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.addStarfield();
     const mobileDevice = window.matchMedia("(max-width: 700px)").matches;
     this.renderer.shadowMap.enabled = !mobileDevice;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -102,20 +103,40 @@ export class Renderer implements EngineModule {
   }
 
   private addStarfield(): void {
-    const count = 1800;
+    // A broad, spherical deep-space star layer: one draw call, varied star colors,
+    // and enough radius to remain visible during long camera zooms.
+    const count = 6200;
     const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const palette = [
+      new THREE.Color(0xc7d8ff),
+      new THREE.Color(0xffffff),
+      new THREE.Color(0xffdfb0),
+      new THREE.Color(0x9fc8ff),
+      new THREE.Color(0xffb7a0)
+    ];
     for (let i = 0; i < count; i++) {
-      const radius = 150 + Math.random() * 300;
+      const radius = 850 + Math.random() * 650;
       const theta = Math.random() * Math.PI * 2;
       const u = Math.random() * 2 - 1;
-      const s = Math.sqrt(1 - u * u);
-      positions[i * 3] = radius * s * Math.cos(theta);
+      const radial = Math.sqrt(1 - u * u);
+      positions[i * 3] = radius * radial * Math.cos(theta);
       positions[i * 3 + 1] = radius * u;
-      positions[i * 3 + 2] = radius * s * Math.sin(theta);
+      positions[i * 3 + 2] = radius * radial * Math.sin(theta);
+      const starColor = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3] = starColor.r;
+      colors[i * 3 + 1] = starColor.g;
+      colors[i * 3 + 2] = starColor.b;
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    this.scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xc7d8ff, size: .8, sizeAttenuation: true })));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const stars = new THREE.Points(geometry, new THREE.PointsMaterial({
+      color: 0xffffff, vertexColors: true, size: .9, sizeAttenuation: true,
+      transparent: true, opacity: .9, depthWrite: false
+    }));
+    stars.name = "NOVA_DEEP_SPACE_STARFIELD";
+    this.scene.add(stars);
   }
 
   private applyResolution(width: number, height: number, mobile: boolean): void {
