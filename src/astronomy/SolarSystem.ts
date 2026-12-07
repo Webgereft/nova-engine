@@ -150,6 +150,37 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
   return texture;
 }
 
+function makeSurfaceReliefTexture(name: string): THREE.CanvasTexture {
+  // A subtle grayscale height map adds lighting relief without changing the sourced color imagery.
+  const width = 1024, height = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D is unavailable; cannot create surface relief map.");
+  const image = context.createImageData(width, height);
+  const rocky = ["Mercury", "Earth", "Mars"].includes(name);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const u = x / width, v = y / height;
+    const broad = smoothNoise(u * 18, v * 12);
+    const medium = smoothNoise(u * 55, v * 36);
+    const fine = smoothNoise(u * 130, v * 90);
+    let relief = rocky ? broad * .42 + medium * .38 + fine * .20 : .5 + (broad - .5) * .28 + (medium - .5) * .12;
+    if (name === "Mercury" || name === "Mars") {
+      const craterField = smoothNoise(u * 90 + 8, v * 62 + 3);
+      relief = relief * .72 + craterField * .28;
+    }
+    const value = Math.round(THREE.MathUtils.clamp(relief, 0, 1) * 255);
+    const i = (y * width + x) * 4;
+    image.data[i] = value; image.data[i + 1] = value; image.data[i + 2] = value; image.data[i + 3] = 255;
+  }
+  context.putImageData(image, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function makeEarthCloudTexture(): THREE.CanvasTexture {
   const width = 1024, height = 512;
   const canvas = document.createElement("canvas");
@@ -287,6 +318,9 @@ export class SolarSystem {
     this.group.add(pivot);
     const material = new THREE.MeshStandardMaterial({
       map: loadRealPlanetTexture(definition.name, makePlanetTexture(definition.name, definition.color), this.textureQuality),
+      bumpMap: ["Mercury", "Earth", "Mars", "Jupiter", "Saturn"].includes(definition.name)
+        ? makeSurfaceReliefTexture(definition.name) : undefined,
+      bumpScale: definition.name === "Earth" ? .018 : definition.name === "Mercury" || definition.name === "Mars" ? .035 : .012,
       color: 0xffffff,
       roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
