@@ -23,9 +23,8 @@ const bodyEmpty = document.querySelector<HTMLElement>("#body-empty");
 const zoomIn = document.querySelector<HTMLButtonElement>("#zoom-in");
 const zoomOut = document.querySelector<HTMLButtonElement>("#zoom-out");
 const zoomHome = document.querySelector<HTMLButtonElement>("#zoom-home");
-const nasaModeButton = document.querySelector<HTMLButtonElement>("#nasa-mode-toggle");
 
-if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty || !zoomIn || !zoomOut || !zoomHome || !nasaModeButton) {
+if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !speedValue || !simTime || !simState || !bodySearch || !bodyEmpty || !zoomIn || !zoomOut || !zoomHome) {
   throw new Error("NOVA ENGINE: required application elements are missing.");
 }
 
@@ -204,9 +203,6 @@ const zoomCamera = (factor: number): void => {
 };
 zoomIn.addEventListener("click", () => zoomCamera(0.8));
 zoomOut.addEventListener("click", () => zoomCamera(1.25));
-nasaModeButton.addEventListener("click", () => {
-  window.open("https://eyes.nasa.gov/apps/solar-system/#/home", "_blank", "noopener,noreferrer");
-});
 zoomHome.addEventListener("click", () => {
   view.controls.target.set(0, 0, 0);
   view.camera.position.set(0, 48, 88);
