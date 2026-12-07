@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
 import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
+import { PHYSICAL_CATALOG } from "./astronomy/PhysicalCatalog";
 import { jplApproximatePosition, jplApproximateSemiMajorAxisAU, jplApproximateNominalError } from "./astronomy/JPLApproximatePositions";
 import { EarthRoadOverlay } from "./astronomy/EarthRoadOverlay";
 import { COSMIC_CATALOG } from "./astronomy/CosmicCatalog";
@@ -132,21 +133,24 @@ function planetaryPositionStats(body: typeof solarSystem.bodies[number]): string
   const name = body.definition.name;
   const axisAU = jplApproximateSemiMajorAxisAU(name);
   const position = jplApproximatePosition(name, solarSystem.ephemerisDate);
-  const error = jplApproximateNominalError(name);
+  const error = jplApproximateNominalError(name);\n  const physical = PHYSICAL_CATALOG[name];
   const date = solarSystem.ephemerisDate.toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const provenance = axisAU && position
     ? `<div><span>POSITION SOURCE</span><strong>JPL SSD · Approximate Kepler</strong></div><div><span>EPHEMERIS EPOCH</span><strong>${date}</strong></div><div><span>REFERENCE FRAME</span><strong>J2000 mean ecliptic</strong></div><div><span>SEMIMAJOR AXIS</span><strong>${axisAU.toFixed(6)} AU</strong></div><div><span>HELIOCENTRIC XYZ</span><strong>${position.x.toFixed(6)}, ${position.y.toFixed(6)}, ${position.z.toFixed(6)} AU</strong></div><div><span>RANGE</span><strong>${position.length().toFixed(6)} AU</strong></div><div><span>JPL NOMINAL ERRORS</span><strong>λ ${error?.longitudeArcsec}″ · φ ${error?.latitudeArcsec}″ · range ${error?.distance1000Km}×1000 km</strong></div><div><span>SCENE SCALE</span><strong>Uniform AU scaling</strong></div>`
     : `<div><span>POSITION SOURCE</span><strong>Legacy schematic orbit · not JPL</strong></div><div><span>VISUAL SCALE</span><strong>Not physically proportional</strong></div>`;
+  const physicalInfo = physical
+    ? `<div><span>MEAN RADIUS</span><strong>${physical.meanRadiusKm.toLocaleString()} km</strong></div><div><span>MASS</span><strong>${physical.massKg.toExponential(4)} kg</strong></div><div><span>MEAN DENSITY</span><strong>${physical.meanDensityKgM3.toLocaleString()} kg/m³</strong></div><div><span>SIDEREAL ROTATION</span><strong>${physical.siderealRotationDays} days</strong></div><div><span>AXIAL TILT</span><strong>${physical.axialTiltDeg ?? "n/a"}°</strong></div><div><span>EQUATORIAL GRAVITY</span><strong>${physical.equatorialGravityMS2 ?? "n/a"} m/s²</strong></div><div><span>MEAN TEMPERATURE</span><strong>${physical.meanTemperatureC ?? "n/a"} °C</strong></div>`
+    : "";
   const earthNote = name === "Earth" ? '<p class="ephemeris-note">JPL Table 1 gives the Earth–Moon barycenter, not Earth geocenter. Earth’s offset around that barycenter is not modeled here.</p>' : "";
   const accuracyNote = axisAU
     ? '<p class="ephemeris-note">JPL approximate elements, fit valid 1800–2050; nominal errors are from JPL’s page. This is not a full Horizons/DE ephemeris. UTC uses a modern approximate TT/TDB offset. Scene body sizes are exaggerated; distances use one uniform AU scale.</p>'
     : '<p class="ephemeris-note">Pluto and Ceres are still shown on legacy schematic orbits; current position is not claimed to be a JPL ephemeris.</p>';
-  return `<div class="object-stats"><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years (catalog)</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} scene units · exaggerated</strong></div>${provenance}</div>${earthNote}${accuracyNote}`;
+  return `<div class="object-stats"><div><span>ORBIT PERIOD</span><strong>${physical?.orbitalPeriodYears ?? body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} scene units · exaggerated</strong></div>${provenance}${physicalInfo}</div>${earthNote}${accuracyNote}`;
 }
 function moonPositionStats(name: string): string {
   const moon = MOON_CATALOG.find((item) => item.name === name);
   if (!moon) return "";
-  return `<div class="object-stats"><div><span>PARENT BODY</span><strong>${moon.parent}</strong></div><div><span>ORBIT PERIOD</span><strong>${moon.orbitPeriodDays} days</strong></div><div><span>MODEL ORBIT RADIUS</span><strong>${moon.orbitRadius} scene units · exaggerated</strong></div><div><span>MODEL RADIUS</span><strong>${moon.radius} scene units · exaggerated</strong></div><div><span>POSITION SOURCE</span><strong>Schematic circular satellite orbit</strong></div></div><p class="ephemeris-note">Current orbital phase, eccentricity, inclination, libration and barycentric motion are not fetched from JPL Horizons.</p>`;
+  return `<div class="object-stats"><div><span>PARENT BODY</span><strong>${moon.parent}</strong></div><div><span>ORBIT PERIOD</span><strong>${moon.orbitPeriodDays} days</strong></div><div><span>MODEL ORBIT RADIUS</span><strong>${moon.orbitRadius} scene units · exaggerated</strong></div><div><span>MODEL RADIUS</span><strong>${moon.radius} scene units · exaggerated</strong></div><div><span>POSITION SOURCE</span><strong>Schematic circular satellite orbit</strong></div>${physicalInfo}</div><p class="ephemeris-note">Current orbital phase, eccentricity, inclination, libration and barycentric motion are not fetched from JPL Horizons. Visual radii are exaggerated and Pluto–Charon barycentric motion is simplified.</p>`;
 }
 async function loadEarthRoads(): Promise<void> {
   const earth = solarSystem.bodies.find((item) => item.definition.name === "Earth");
