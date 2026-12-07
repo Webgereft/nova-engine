@@ -427,9 +427,31 @@ export class SolarSystem {
     let clouds: THREE.Mesh | undefined;
     let atmosphere: THREE.Mesh | undefined;
     if (definition.name === "Earth") {
+      const cloudMaterial = new THREE.MeshStandardMaterial({
+        map: makeEarthCloudTexture(), transparent: true, opacity: .72,
+        depthWrite: false, roughness: 1, color: 0xffffff
+      });
       clouds = new THREE.Mesh(
-        new THREE.SphereGeometry(definition.radius * 1.012, 48, 36),
-        new THREE.MeshStandardMaterial({ map: makeEarthCloudTexture(), transparent: true, opacity: .72, depthWrite: false, roughness: 1 })
+        new THREE.SphereGeometry(definition.radius * 1.012, 64, 48),
+        cloudMaterial
+      );
+      // Replace the generated cloud layer with Solar System Scope's real Earth cloud map.
+      // Keep the procedural map visible while the remote image loads or if it fails.
+      const cloudLoader = new THREE.TextureLoader();
+      cloudLoader.setCrossOrigin("anonymous");
+      cloudLoader.load(
+        "https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg",
+        (texture) => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
+          const previous = cloudMaterial.map;
+          cloudMaterial.map = texture;
+          cloudMaterial.needsUpdate = true;
+          previous?.dispose();
+        },
+        undefined,
+        () => console.warn("NOVA ENGINE: real Earth cloud map unavailable; procedural cloud layer retained.")
       );
       mesh.add(clouds);
       atmosphere = makeAtmosphere(definition.radius, 0x4d9dff);
