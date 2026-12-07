@@ -118,13 +118,18 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
   const candidates = use4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
-  const loadCandidate = (index: number): void => {
+  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const loadCandidate = (index: number, hostIndex = 0): void => {
     if (index >= candidates.length) {
-      console.warn(`NOVA ENGINE: high-resolution texture unavailable for ${name}; procedural fallback retained.`);
+      console.warn(`NOVA ENGINE: texture unavailable for ${name} from both image hosts; procedural fallback retained.`);
+      return;
+    }
+    if (hostIndex >= hosts.length) {
+      loadCandidate(index + 1, 0);
       return;
     }
     loader.load(
-      `https://www.solarsystemscope.com/textures/download/${candidates[index]}`,
+      `https://${hosts[hostIndex]}/textures/download/${candidates[index]}`,
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
@@ -139,7 +144,7 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
         } else texture.dispose();
       },
       undefined,
-      () => loadCandidate(index + 1)
+      () => loadCandidate(index, hostIndex + 1)
     );
   };
   loadCandidate(0);
@@ -315,18 +320,26 @@ export class SolarSystem {
     this.sun.name = "Sun";
     const sunLoader = new THREE.TextureLoader();
     sunLoader.setCrossOrigin("anonymous");
-    sunLoader.load(
-      "https://www.solarsystemscope.com/textures/download/4k_sun.jpg",
-      (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.wrapS = THREE.RepeatWrapping;
-        texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
-        sunMaterial.map = texture;
-        sunMaterial.needsUpdate = true;
-      },
-      undefined,
-      () => console.warn("NOVA ENGINE: real Sun map unavailable; luminous fallback retained.")
-    );
+    const sunHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+    const loadSunMap = (hostIndex: number): void => {
+      if (hostIndex >= sunHosts.length) {
+        console.warn("NOVA ENGINE: real Sun map unavailable from both image hosts; luminous fallback retained.");
+        return;
+      }
+      sunLoader.load(
+        `https://${sunHosts[hostIndex]}/textures/download/4k_sun.jpg`,
+        (texture) => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.wrapS = THREE.RepeatWrapping;
+          texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
+          sunMaterial.map = texture;
+          sunMaterial.needsUpdate = true;
+        },
+        undefined,
+        () => loadSunMap(hostIndex + 1)
+      );
+    };
+    loadSunMap(0);
     this.group.add(this.sun);
     const sunlight = new THREE.PointLight(0xffe1ad, 1800, 260, 1.35);
     this.group.add(sunlight);
