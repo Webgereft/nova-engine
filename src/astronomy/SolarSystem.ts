@@ -213,6 +213,31 @@ export class SolarSystem {
       new THREE.MeshBasicMaterial({ color: 0xff9f43, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false })
     );
     this.sun.add(glow);
+
+    // Soft radial corona adds a photographic bloom without expensive post-processing.
+    const coronaCanvas = document.createElement("canvas");
+    coronaCanvas.width = 256;
+    coronaCanvas.height = 256;
+    const coronaContext = coronaCanvas.getContext("2d");
+    if (coronaContext) {
+      const gradient = coronaContext.createRadialGradient(128, 128, 26, 128, 128, 128);
+      gradient.addColorStop(0, "rgba(255,235,180,0.42)");
+      gradient.addColorStop(.28, "rgba(255,170,75,0.22)");
+      gradient.addColorStop(.62, "rgba(255,105,30,0.08)");
+      gradient.addColorStop(1, "rgba(255,80,20,0)");
+      coronaContext.fillStyle = gradient;
+      coronaContext.fillRect(0, 0, 256, 256);
+      const corona = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(coronaCanvas),
+        color: 0xffc078,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      corona.scale.set(12.5, 12.5, 1);
+      corona.name = "SolarCoronaBloom";
+      this.sun.add(corona);
+    }
     DEFINITIONS.forEach((definition) => this.addPlanet(definition));
   }
 
