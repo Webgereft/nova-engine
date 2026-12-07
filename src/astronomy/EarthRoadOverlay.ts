@@ -44,7 +44,7 @@ export class EarthRoadOverlay {
         else if ("nodes" in element && element.tags?.highway) ways.push(element);
       }
       const positions: number[] = [];
-      const radius = earth.geometry.parameters.radius + 0.003;
+      const radius = Number(earth.userData.radius ?? 0.66) + 0.003;
       const point = (node: OverpassNode): THREE.Vector3 => {
         const phi = node.lat * Math.PI / 180;
         const theta = node.lon * Math.PI / 180;
