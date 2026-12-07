@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
-import { SolarSystem } from "./astronomy/SolarSystem";
+import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
 import { createEarthSunDemo } from "./physics/createEarthSunDemo";
 import { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";
 import { CosmicClock } from "./time/CosmicClock";
@@ -77,7 +77,7 @@ function showBody(name: string, type: string, description: string, symbol: strin
 }
 const entries = [
   { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
-  ...solarSystem.bodies.map(({ definition }) => ({ name: definition.name, type: definition.type, description: definition.description, symbol: "●" }))
+  ...solarSystem.bodies.map(({ definition }) => ({ name: definition.name, type: definition.type, description: definition.description, symbol: definition.type === "Dwarf planet" ? "◌" : "●" })),\n  ...MOON_CATALOG.filter((moon) => solarSystem.bodies.some((body) => body.definition.name === moon.parent)).map((moon) => ({ name: moon.name, type: `Natural satellite · ${moon.parent}`, description: moon.description, symbol: "☾" }))
 ];
 showBody("Solar System", "STELLAR SYSTEM", "Eight planets orbit our star. Select a planet in the scene or from the list to inspect it.", "☉");
 
@@ -114,7 +114,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, view.camera);
-  const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh)], false);
+  const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh)], true);
   if (!hits.length) return;
   const entry = entries.find((item) => item.name === hits[0].object.name);
   if (entry) {
