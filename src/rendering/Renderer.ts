@@ -107,7 +107,7 @@ export class Renderer implements EngineModule {
   private loadDeepSpaceBackground(): void {
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+    const hosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
     const maps = ["8k_stars_milky_way.jpg", "2k_stars_milky_way.jpg"];
     const load = (mapIndex: number, hostIndex = 0): void => {
       if (mapIndex >= maps.length) {
