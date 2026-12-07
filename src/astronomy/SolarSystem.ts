@@ -360,6 +360,27 @@ export class SolarSystem {
       corona.name = "SolarCoronaBloom";
       this.sun.add(corona);
     }
+    // Dense but lightweight asteroid and Kuiper belts add small-body context to the system.
+    const addSmallBodyBelt = (count: number, inner: number, outer: number, color: number, ySpread: number, size: number, name: string) => {
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = inner + Math.random() * (outer - inner);
+        positions[i * 3] = Math.cos(angle) * radius;
+        positions[i * 3 + 1] = (Math.random() - .5) * ySpread;
+        positions[i * 3 + 2] = Math.sin(angle) * radius;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const belt = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color, size, sizeAttenuation: true, transparent: true, opacity: .62, depthWrite: false
+      }));
+      belt.name = name;
+      this.group.add(belt);
+    };
+    addSmallBodyBelt(2400, 20.5, 25.2, 0xaaa18d, 1.1, .055, "AsteroidBelt");
+    addSmallBodyBelt(1800, 56, 76, 0x7d91b5, 2.8, .075, "KuiperBelt");
+
     DEFINITIONS.forEach((definition) => this.addPlanet(definition));
     for (const moon of MOON_CATALOG) {
       const parent = this.bodies.find((body) => body.definition.name === moon.parent);
