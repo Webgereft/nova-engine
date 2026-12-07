@@ -89,7 +89,7 @@ export interface SolarTextureQuality {
 }
 
 const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
-  prefer4K: false, maxAnisotropy: 16, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+  prefer4K: true, maxAnisotropy: 16, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
 };
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
