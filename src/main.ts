@@ -29,7 +29,12 @@ if (!host || !info || !list || !pauseButton || !resetButton || !speedInput || !s
 
 const engine = new Engine();
 const view = new Renderer(host);
-const solarSystem = new SolarSystem();
+const mobileGraphics = window.matchMedia("(max-width: 700px)").matches;
+const solarSystem = new SolarSystem({
+  // Avoid 4K texture upload on mobile; use it only where the reported GPU limit supports it.
+  prefer4K: !mobileGraphics && view.renderer.capabilities.maxTextureSize >= 4096,
+  maxAnisotropy: view.renderer.capabilities.getMaxAnisotropy()
+});
 view.scene.add(solarSystem.group);
 const physics = new PhysicsRenderBridge(createEarthSunDemo(), solarSystem);
 const cosmicClock = new CosmicClock();
