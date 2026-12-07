@@ -43,8 +43,22 @@ const earthRoadOverlay = new EarthRoadOverlay();
 const cosmicClock = new CosmicClock();
 let timeScale = 1;
 let paused = false;
+let earthRoadMode = false;
+let earthRoadRefreshTimer: number | undefined;
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+view.controls.addEventListener("change", () => {
+  if (!earthRoadMode) return;
+  if (earthRoadRefreshTimer !== undefined) window.clearTimeout(earthRoadRefreshTimer);
+  earthRoadRefreshTimer = window.setTimeout(() => {
+    const earth = solarSystem.bodies.find((item) => item.definition.name === "Earth");
+    if (!earth) return;
+    const earthPosition = earth.mesh.getWorldPosition(new THREE.Vector3());
+    if (view.controls.target.distanceTo(earthPosition) < earth.definition.radius * 0.45 && view.camera.position.distanceTo(earthPosition) < 3.2) {
+      void loadEarthRoads();
+    }
+  }, 1100);
+});
 
 engine.add({
   update(delta) {
@@ -119,7 +133,8 @@ for (const entry of entries) {
     else if (moon) focusBody(moon, moon.geometry.parameters.radius);
     else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
     else focusBody(solarSystem.sun, 2.8);
-    if (entry.name === "Earth") void loadEarthRoads();
+    if (entry.name === "Earth") { earthRoadMode = true; void loadEarthRoads(); }
+    else { earthRoadMode = false; earthRoadOverlay.clear(); }
   });
   list.appendChild(button);
 }
