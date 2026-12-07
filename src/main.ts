@@ -94,7 +94,6 @@ async function loadEarthRoads(): Promise<void> {
   const statusElement = info!.querySelector<HTMLElement>(".earth-roads-status");
   if (statusElement) statusElement.textContent = status;
 }
-}
 const entries = [
   { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
   ...solarSystem.bodies.map(({ definition }) => ({ name: definition.name, type: definition.type, description: definition.description, symbol: definition.type === "Dwarf planet" ? "◌" : "●" })),
@@ -156,6 +155,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     else if (moon) focusBody(moon, moon.geometry.parameters.radius);
     else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
     else focusBody(solarSystem.sun, 2.8);
+    if (entry.name === "Earth") void loadEarthRoads();
   }
 });
 
