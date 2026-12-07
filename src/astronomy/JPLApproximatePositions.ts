@@ -7,7 +7,9 @@ import * as THREE from "three";
  * This is a documented approximation, not a substitute for Horizons/DE ephemerides.
  * Source: https://ssd.jpl.nasa.gov/planets/approx_pos.html
  */
-export interface JPLNominalError { longitudeArcsec: number; latitudeArcsec: number; distance1000Km: number; }\n\nexport interface JPLPlanetaryElements {
+export interface JPLNominalError { longitudeArcsec: number; latitudeArcsec: number; distance1000Km: number; }
+
+export interface JPLPlanetaryElements {
   a: number; aRate: number;
   e: number; eRate: number;
   inclinationDeg: number; inclinationRate: number;
@@ -27,14 +29,20 @@ const JPL_ELEMENTS: Record<string, JPLPlanetaryElements> = {
   Neptune: { a:30.06992276,aRate:.00026291,e:.00859048,eRate:.00005105,inclinationDeg:1.77004347,inclinationRate:.00035372,meanLongitudeDeg:-55.12002969,meanLongitudeRate:218.45945325,perihelionLongitudeDeg:44.96476227,perihelionLongitudeRate:-.32241464,ascendingNodeDeg:131.78422574,ascendingNodeRate:-.00508664 }
 };
 
-const JPL_NOMINAL_ERRORS: Record<string, JPLNominalError> = { Mercury: {longitudeArcsec:15,latitudeArcsec:1,distance1000Km:1}, Venus: {longitudeArcsec:20,latitudeArcsec:1,distance1000Km:4}, Earth: {longitudeArcsec:20,latitudeArcsec:8,distance1000Km:6}, Mars: {longitudeArcsec:40,latitudeArcsec:2,distance1000Km:25}, Jupiter: {longitudeArcsec:400,latitudeArcsec:10,distance1000Km:600}, Saturn: {longitudeArcsec:600,latitudeArcsec:25,distance1000Km:1500}, Uranus: {longitudeArcsec:50,latitudeArcsec:2,distance1000Km:1000}, Neptune: {longitudeArcsec:10,latitudeArcsec:1,distance1000Km:200} };\n\nexport function jplApproximateNominalError(name: string): JPLNominalError | undefined { return JPL_NOMINAL_ERRORS[name]; }\n\nconst DEG = Math.PI / 180;
+const JPL_NOMINAL_ERRORS: Record<string, JPLNominalError> = { Mercury: {longitudeArcsec:15,latitudeArcsec:1,distance1000Km:1}, Venus: {longitudeArcsec:20,latitudeArcsec:1,distance1000Km:4}, Earth: {longitudeArcsec:20,latitudeArcsec:8,distance1000Km:6}, Mars: {longitudeArcsec:40,latitudeArcsec:2,distance1000Km:25}, Jupiter: {longitudeArcsec:400,latitudeArcsec:10,distance1000Km:600}, Saturn: {longitudeArcsec:600,latitudeArcsec:25,distance1000Km:1500}, Uranus: {longitudeArcsec:50,latitudeArcsec:2,distance1000Km:1000}, Neptune: {longitudeArcsec:10,latitudeArcsec:1,distance1000Km:200} };
+
+export function jplApproximateNominalError(name: string): JPLNominalError | undefined { return JPL_NOMINAL_ERRORS[name]; }
+
+const DEG = Math.PI / 180;
 const J2000_JD = 2451545.0;
 const DAYS_PER_CENTURY = 36525;
 
 export function jplApproximatePosition(name: string, date: Date): THREE.Vector3 | undefined {
   const elements = JPL_ELEMENTS[name];
   if (!elements || !Number.isFinite(date.getTime())) return undefined;
-  // Current-era UTC→TT/TDB offset is about 69.184 s. This lightweight model\n  // uses that approximation; for exact historical/future epochs use Horizons.\n  const julianDate = (date.getTime() + 69184) / 86400000 + 2440587.5;
+  // Current-era UTC→TT/TDB offset is about 69.184 s. This lightweight model
+  // uses that approximation; for exact historical/future epochs use Horizons.
+  const julianDate = (date.getTime() + 69184) / 86400000 + 2440587.5;
   const T = (julianDate - J2000_JD) / DAYS_PER_CENTURY;
   const a = elements.a + elements.aRate * T;
   const e = elements.e + elements.eRate * T;
@@ -69,4 +77,6 @@ export function jplApproximateSemiMajorAxisAU(name: string): number | undefined 
   return JPL_ELEMENTS[name]?.a;
 }
 
-export const JPL_APPROXIMATE_POSITION_VALIDITY = "1800–2050";\n/** Uniform AU-to-scene scale, anchored to Neptune at the scene’s former 51-unit radius. */\nexport const JPL_APPROXIMATE_SCENE_SCALE = 51 / 30.06992276;
+export const JPL_APPROXIMATE_POSITION_VALIDITY = "1800–2050";
+/** Uniform AU-to-scene scale, anchored to Neptune at the scene’s former 51-unit radius. */
+export const JPL_APPROXIMATE_SCENE_SCALE = 51 / 30.06992276;
