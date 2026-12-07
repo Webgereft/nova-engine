@@ -42,6 +42,7 @@ const earthRoadOverlay = new EarthRoadOverlay();
 const cosmicClock = new CosmicClock();
 let timeScale = 1;
 let paused = false;
+let focusedObject: THREE.Object3D | null = null;
 let earthRoadMode = false;
 let earthRoadRefreshTimer: number | undefined;
 const raycaster = new THREE.Raycaster();
@@ -68,12 +69,21 @@ engine.add({
       solarSystem.update(delta, timeScale);
       physics.update(delta, timeScale);
     }
+    if (focusedObject) {
+      const currentFocus = focusedObject.getWorldPosition(new THREE.Vector3());
+      const shift = currentFocus.sub(view.controls.target);
+      if (shift.lengthSq() > 0) {
+        view.controls.target.add(shift);
+        view.camera.position.add(shift);
+      }
+    }
   }
 });
 engine.add(view);
 
 let focusAnimationFrame = 0;
 function focusBody(object: THREE.Object3D, radius = 1): void {
+  focusedObject = object;
   cancelAnimationFrame(focusAnimationFrame);
   const target = object.getWorldPosition(new THREE.Vector3());
   const startPosition = view.camera.position.clone();
@@ -220,6 +230,7 @@ const zoomCamera = (factor: number): void => {
 zoomIn.addEventListener("click", () => zoomCamera(0.8));
 zoomOut.addEventListener("click", () => zoomCamera(1.25));
 zoomHome.addEventListener("click", () => {
+  focusedObject = null;
   view.controls.target.set(0, 0, 0);
   view.camera.position.set(0, 48, 88);
   view.controls.update();
