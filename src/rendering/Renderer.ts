@@ -31,6 +31,7 @@ export class Renderer implements EngineModule {
   readonly cosmicCatalog = new CosmicCatalogLayer();
   private deepFieldTexture?: THREE.Texture;
   private backgroundImageEnabled = true;
+  private firstFrameRendered = false;
 
   constructor(host: HTMLElement) {
     this.host = host;
@@ -200,6 +201,10 @@ export class Renderer implements EngineModule {
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
+    if (!this.firstFrameRendered) {
+      this.firstFrameRendered = true;
+      this.host.dispatchEvent(new Event("nova:first-frame"));
+    }
     this.frames++;
     this.fpsElapsed += deltaSeconds;
     if (this.fpsElapsed >= .5) {
