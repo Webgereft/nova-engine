@@ -69,4 +69,4 @@ export function jplApproximateSemiMajorAxisAU(name: string): number | undefined 
   return JPL_ELEMENTS[name]?.a;
 }
 
-export const JPL_APPROXIMATE_POSITION_VALIDITY = "1800–2050";
+export const JPL_APPROXIMATE_POSITION_VALIDITY = "1800–2050";\n/** Uniform AU-to-scene scale, anchored to Neptune at the scene’s former 51-unit radius. */\nexport const JPL_APPROXIMATE_SCENE_SCALE = 51 / 30.06992276;
