@@ -1,4 +1,35 @@
-export interface RenderResolutionConfig { maxPixelRatio:number; mobilePixelRatio:number; }
-export const DEFAULT_RENDER_RESOLUTION:RenderResolutionConfig={maxPixelRatio:2,mobilePixelRatio:1.5};
-export function rendererPixelRatio(devicePixelRatio:number,mobile:boolean,c:RenderResolutionConfig=DEFAULT_RENDER_RESOLUTION):number {const cap=mobile?c.mobilePixelRatio:c.maxPixelRatio;return Math.max(1,Math.min(Number.isFinite(devicePixelRatio)?devicePixelRatio:1,cap));}
-export function renderResolution(width:number,height:number,pixelRatio:number):{width:number;height:number;pixelRatio:number;pixelCount:number}{const w=Math.max(1,Math.floor(width)),h=Math.max(1,Math.floor(height)),r=Math.max(.5,Math.min(3,pixelRatio));return{width:w,height:h,pixelRatio:r,pixelCount:Math.round(w*h*r*r)};}
+export interface RenderResolutionConfig {
+  maxPixelRatio: number;
+  mobilePixelRatio: number;
+  maxRenderPixels: number;
+}
+
+/** Framebuffer budget prevents high-DPI displays from exhausting GPU memory. */
+export const DEFAULT_RENDER_RESOLUTION: RenderResolutionConfig = {
+  maxPixelRatio: 2.5,
+  mobilePixelRatio: 1.35,
+  maxRenderPixels: 16_777_216
+};
+
+export function rendererPixelRatio(
+  devicePixelRatio: number,
+  mobile: boolean,
+  config: RenderResolutionConfig = DEFAULT_RENDER_RESOLUTION
+): number {
+  const hardwareRatio = Number.isFinite(devicePixelRatio) ? Math.max(1, devicePixelRatio) : 1;
+  return Math.min(hardwareRatio, mobile ? config.mobilePixelRatio : config.maxPixelRatio);
+}
+
+export function renderResolution(
+  width: number,
+  height: number,
+  requestedPixelRatio: number,
+  config: RenderResolutionConfig = DEFAULT_RENDER_RESOLUTION
+): { width: number; height: number; pixelRatio: number; pixelCount: number } {
+  const w = Math.max(1, Math.floor(width));
+  const h = Math.max(1, Math.floor(height));
+  const requested = Math.max(.5, Math.min(3, requestedPixelRatio));
+  const budgetRatio = Math.sqrt(config.maxRenderPixels / (w * h));
+  const ratio = Math.max(.5, Math.min(requested, budgetRatio));
+  return { width: w, height: h, pixelRatio: ratio, pixelCount: Math.round(w * h * ratio * ratio) };
+}
