@@ -50,29 +50,45 @@ const REAL_TEXTURES: Record<string, string> = {
   Neptune: "2k_neptune.jpg"
 };
 
-function loadRealPlanetTexture(name: string, fallback: THREE.Texture): THREE.Texture {
+export interface SolarTextureQuality {
+  /** Enable 4K map attempts only on desktop-class devices with adequate GPU texture limits. */
+  prefer4K: boolean;
+  maxAnisotropy: number;
+}
+
+const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = { prefer4K: false, maxAnisotropy: 8 };
+
+function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
   const file = REAL_TEXTURES[name];
   if (!file) return fallback;
+  const candidates = quality.prefer4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
-  loader.load(
-    `https://www.solarsystemscope.com/textures/download/${file}`,
-    (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.wrapS = THREE.RepeatWrapping;
-      texture.anisotropy = 8;
-      const mesh = solarTextureTargets.get(name);
-      if (mesh) {
-        const material = mesh.material as THREE.MeshStandardMaterial;
-        const previous = material.map;
-        material.map = texture;
-        material.needsUpdate = true;
-        previous?.dispose();
-      } else texture.dispose();
-    },
-    undefined,
-    () => console.warn(`NOVA ENGINE: real texture unavailable for ${name}; procedural fallback retained.`)
-  );
+  const loadCandidate = (index: number): void => {
+    if (index >= candidates.length) {
+      console.warn(`NOVA ENGINE: high-resolution texture unavailable for ${name}; procedural fallback retained.`);
+      return;
+    }
+    loader.load(
+      `https://www.solarsystemscope.com/textures/download/${candidates[index]}`,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(quality.maxAnisotropy, 8);
+        const mesh = solarTextureTargets.get(name);
+        if (mesh) {
+          const material = mesh.material as THREE.MeshStandardMaterial;
+          const previous = material.map;
+          material.map = texture;
+          material.needsUpdate = true;
+          previous?.dispose();
+        } else texture.dispose();
+      },
+      undefined,
+      () => loadCandidate(index + 1)
+    );
+  };
+  loadCandidate(0);
   return fallback;
 }
 
@@ -203,8 +219,10 @@ export class SolarSystem {
   readonly bodies: CelestialBody[] = [];
   readonly sun: THREE.Mesh;
   private simulationDays = 0;
+  private readonly textureQuality: SolarTextureQuality;
 
-  constructor() {
+  constructor(textureQuality: Partial<SolarTextureQuality> = {}) {
+    this.textureQuality = { ...DEFAULT_TEXTURE_QUALITY, ...textureQuality };
     const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
     this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 96, 64), sunMaterial);
     this.sun.name = "Sun";
@@ -261,7 +279,7 @@ export class SolarSystem {
     const pivot = new THREE.Group();
     this.group.add(pivot);
     const material = new THREE.MeshStandardMaterial({
-      map: loadRealPlanetTexture(definition.name, makePlanetTexture(definition.name, definition.color)),
+      map: loadRealPlanetTexture(definition.name, makePlanetTexture(definition.name, definition.color), this.textureQuality),
       color: 0xffffff,
       roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
