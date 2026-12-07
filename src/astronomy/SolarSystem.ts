@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PHYSICAL_CATALOG } from "./PhysicalCatalog";
 import { jplApproximatePosition, jplApproximateSemiMajorAxisAU, JPL_APPROXIMATE_SCENE_SCALE } from "./JPLApproximatePositions";
 
 export interface BodyDefinition {
@@ -521,6 +522,19 @@ export class SolarSystem {
       if (!parent) continue;
       const orbit = new THREE.Group();
       orbit.name = moon.name + "_ORBIT";
+      // Visible satellite track, centered on its parent. Distances are visually
+      // enlarged, but the angular rate uses the catalog orbital period.
+      const orbitPoints: THREE.Vector3[] = [];
+      for (let step = 0; step < 128; step++) {
+        const angle = step / 128 * Math.PI * 2;
+        orbitPoints.push(new THREE.Vector3(Math.cos(angle) * moon.orbitRadius, 0, Math.sin(angle) * moon.orbitRadius));
+      }
+      const orbitLine = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(orbitPoints),
+        new THREE.LineBasicMaterial({ color: 0x7897c9, transparent: true, opacity: .38, depthWrite: false })
+      );
+      orbitLine.name = moon.name + "_ORBIT_PATH";
+      orbit.add(orbitLine);
       const moonMaterial = new THREE.MeshStandardMaterial({ color: moon.color, roughness: .96, metalness: 0 });
       const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 128, 96), moonMaterial);
       solarTextureTargets.set(moon.name, moonMesh);
@@ -532,8 +546,9 @@ export class SolarSystem {
       orbit.add(moonMesh);
       parent.mesh.add(orbit);
       this.moons.push(moonMesh);
+      const physicalPeriod = PHYSICAL_CATALOG[moon.name]?.orbitalPeriodDays ?? moon.orbitPeriodDays;
       const direction = moon.name === "Triton" ? -1 : 1;
-      this.moonOrbits.push({ mesh: orbit, body: moonMesh, angle: 0, speed: direction * (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
+      this.moonOrbits.push({ mesh: orbit, body: moonMesh, angle: 0, speed: direction * (Math.PI * 2) / Math.max(.1, physicalPeriod) });
     }
   }
 
@@ -697,7 +712,7 @@ export class SolarSystem {
     }
     const orbit = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(points),
-      new THREE.LineBasicMaterial({ color: jplAxis ? 0x526a9a : 0x34425f, transparent: true, opacity: .72 })
+      new THREE.LineBasicMaterial({ color: jplAxis ? 0x83aaff : 0x62789f, transparent: true, opacity: .9, depthWrite: false })
     );
     if (!jplAxis) orbit.rotation.x = definition.inclination;
     orbit.name = jplAxis ? definition.name + "_JPL_APPROX_ORBIT" : definition.name + "_LEGACY_ORBIT";
@@ -751,7 +766,11 @@ export class SolarSystem {
       }
       // Spin follows the simulation clock and catalog rotation period (days).
       body.mesh.rotation.y += simulatedDays * (Math.PI * 2) / d.rotationPeriod;
-      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
+      if (body.clouds) {
+        const earthSiderealDays = Math.abs(d.rotationPeriod);
+        const cloudPeriodDays = .97;
+        body.clouds.rotation.y += simulatedDays * (Math.PI * 2) * (1 / cloudPeriodDays - 1 / earthSiderealDays);
+      }
     }
     for (const moon of this.moonOrbits) {
       // Advance moon orbital phase in simulated days. Orbital sizes and planes
