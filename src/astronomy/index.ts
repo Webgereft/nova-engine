@@ -6,3 +6,5 @@ export * from "./SatelliteTrack";
 export * from "./BodyCatalog";
 export * from "./BodyFilter";
 export * from "./OrbitalElements";
+
+export * from "./JPLHorizons";
