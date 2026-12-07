@@ -261,6 +261,45 @@ function makeEarthCloudTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+function loadEarthNormalMap(material: THREE.MeshStandardMaterial, quality: SolarTextureQuality): void {
+  // Real Earth normal imagery encodes terrain and coastline detail far beyond
+  // the synthetic fallback relief map. Prefer 8K only on GPUs that support it.
+  const maps = quality.prefer4K && quality.maxTextureSize >= 8192
+    ? ["8k_earth_normal_map.jpg", "4k_earth_normal_map.jpg", "2k_earth_normal_map.jpg"]
+    : quality.prefer4K
+      ? ["4k_earth_normal_map.jpg", "2k_earth_normal_map.jpg"]
+      : ["2k_earth_normal_map.jpg"];
+  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
+  const load = (mapIndex: number, hostIndex = 0): void => {
+    if (mapIndex >= maps.length) {
+      console.warn("NOVA ENGINE: real Earth normal map unavailable; procedural relief retained.");
+      return;
+    }
+    if (hostIndex >= hosts.length) {
+      load(mapIndex + 1, 0);
+      return;
+    }
+    loader.load(
+      `https://${hosts[hostIndex]}/textures/download/${maps[mapIndex]}`,
+      (texture) => {
+        texture.colorSpace = THREE.NoColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(quality.maxAnisotropy, 8);
+        const previous = material.normalMap;
+        material.normalMap = texture;
+        material.normalScale.set(.55, .55);
+        material.needsUpdate = true;
+        previous?.dispose();
+      },
+      undefined,
+      () => load(mapIndex, hostIndex + 1)
+    );
+  };
+  load(0);
+}
+
 function makeAtmosphere(radius: number, color: number): THREE.Mesh {
   const material = new THREE.ShaderMaterial({
     uniforms: { glowColor: { value: new THREE.Color(color) } },
@@ -447,6 +486,7 @@ export class SolarSystem {
       metalness: 0
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 256, 192), material);
+    if (definition.name === "Earth") loadEarthNormalMap(material, this.textureQuality);
     // Earth's city lights are loaded as real imagery and shown as an emissive overlay.
     // Keep the map 4K-first to limit GPU memory; use 2K if the high-res map is unavailable.
     if (definition.name === "Earth") {
