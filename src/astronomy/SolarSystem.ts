@@ -193,6 +193,7 @@ function makeSaturnRings(): THREE.Mesh {
     () => console.warn("NOVA ENGINE: Saturn ring map unavailable; procedural rings retained.")
   );
   const ring = new THREE.Mesh(geometry, material);
+  ring.receiveShadow = true;
   ring.rotation.x = -Math.PI / 2.35;
   return ring;
 }
@@ -268,6 +269,8 @@ export class SolarSystem {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 96, 64), material);
     // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
     solarTextureTargets.set(definition.name, mesh);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.position.x = definition.orbitRadius;
     mesh.name = definition.name;
     pivot.add(mesh);
