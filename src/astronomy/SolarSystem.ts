@@ -114,6 +114,11 @@ const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
   const file = REAL_TEXTURES[name];
+  // Mobile GPUs have a much smaller texture budget. Keep real maps for the
+  // planets, Moon and Charon; use the local procedural fallback for tiny moons.
+  const mobile = window.matchMedia("(max-width: 700px)").matches;
+  const mobileHeroBodies = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ceres", "Moon", "Charon"];
+  if (mobile && !mobileHeroBodies.includes(name)) return fallback;
   if (!file) return fallback;
   // 4K equirectangular maps use roughly 32 MiB each after GPU upload (RGBA8).
   // Prioritize a few hero worlds instead of blindly loading 4K for every body.
@@ -186,7 +191,10 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
 const solarTextureTargets = new Map<string, THREE.Mesh>();
 
 function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
-  const width = 2048, height = 1024;
+  // Procedural maps are temporary fallbacks while detailed remote maps load.
+  // Lower their CPU/GPU footprint, especially on phones and tablets.
+  const mobile = window.matchMedia("(max-width: 700px)").matches;
+  const width = mobile ? 512 : 1024, height = mobile ? 256 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext("2d");
@@ -237,7 +245,8 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
 
 function makeSurfaceReliefTexture(name: string): THREE.CanvasTexture {
   // A subtle grayscale height map adds lighting relief without changing the sourced color imagery.
-  const width = 1024, height = 512;
+  const mobile = window.matchMedia("(max-width: 700px)").matches;
+  const width = mobile ? 384 : 768, height = mobile ? 192 : 384;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const context = canvas.getContext("2d");
