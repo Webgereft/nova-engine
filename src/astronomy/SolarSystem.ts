@@ -102,11 +102,12 @@ export interface SolarTextureQuality {
   /** Names with priority for 4K maps, limiting peak VRAM use on large systems. */
   prefer4K: boolean;
   maxAnisotropy: number;
+  maxTextureSize: number;
   highResolutionBodies: string[];
 }
 
 const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
-  prefer4K: true, maxAnisotropy: 16, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+  prefer4K: true, maxAnisotropy: 16, maxTextureSize: 4096, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ceres"]
 };
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
@@ -114,8 +115,13 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
   if (!file) return fallback;
   // 4K equirectangular maps use roughly 32 MiB each after GPU upload (RGBA8).
   // Prioritize a few hero worlds instead of blindly loading 4K for every body.
+  // 8K maps are memory-heavy (about 256 MiB uncompressed each). Reserve them
+  // for Earth and the Moon on capable desktop GPUs; use 4K for other hero bodies.
+  const use8K = quality.prefer4K && quality.maxTextureSize >= 8192 && ["Earth", "Moon"].includes(name);
   const use4K = quality.prefer4K && quality.highResolutionBodies.includes(name);
-  const candidates = use4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
+  const candidates = use8K
+    ? [file.replace(/^2k_/, "8k_"), file.replace(/^2k_/, "4k_"), file]
+    : use4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
   const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
@@ -316,7 +322,7 @@ export class SolarSystem {
   constructor(textureQuality: Partial<SolarTextureQuality> = {}) {
     this.textureQuality = { ...DEFAULT_TEXTURE_QUALITY, ...textureQuality };
     const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 128, 96), sunMaterial);
+    this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 192, 144), sunMaterial);
     this.sun.name = "Sun";
     const sunLoader = new THREE.TextureLoader();
     sunLoader.setCrossOrigin("anonymous");
@@ -401,7 +407,7 @@ export class SolarSystem {
       const orbit = new THREE.Group();
       orbit.name = moon.name + "_ORBIT";
       const moonMaterial = new THREE.MeshStandardMaterial({ color: moon.color, roughness: .96, metalness: 0 });
-      const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 64, 48), moonMaterial);
+      const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 128, 96), moonMaterial);
       solarTextureTargets.set(moon.name, moonMesh);
       loadRealPlanetTexture(moon.name, new THREE.Texture(), this.textureQuality);
       moonMesh.name = moon.name;
@@ -427,7 +433,7 @@ export class SolarSystem {
       roughness: definition.name === "Venus" ? .94 : definition.name === "Earth" ? .88 : .82,
       metalness: 0
     });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 128, 96), material);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 256, 192), material);
     // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
     solarTextureTargets.set(definition.name, mesh);
     mesh.userData.radius = definition.radius;
