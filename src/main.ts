@@ -216,7 +216,7 @@ function cosmicPositionStats(name: string): string {
 function moonPositionStats(name: string): string {
   const moon = MOON_CATALOG.find((item) => item.name === name);
   if (!moon) return "";
-  return `<div class="object-stats"><div><span>PARENT BODY</span><strong>${moon.parent}</strong></div><div><span>ORBIT PERIOD</span><strong>${moon.orbitPeriodDays} days</strong></div><div><span>MODEL ORBIT RADIUS</span><strong>${moon.orbitRadius} scene units · exaggerated</strong></div><div><span>MODEL RADIUS</span><strong>${moon.radius} scene units · exaggerated</strong></div><div><span>POSITION SOURCE</span><strong>Schematic circular satellite orbit</strong></div>${physicalInfo}</div><p class="ephemeris-note">Current orbital phase, eccentricity, inclination, libration and barycentric motion are not fetched from JPL Horizons. Visual radii are exaggerated and Pluto–Charon barycentric motion is simplified.</p>`;
+  return `<div class="object-stats"><div><span>PARENT BODY</span><strong>${moon.parent}</strong></div><div><span>ORBIT PERIOD</span><strong>${moon.orbitPeriodDays} days</strong></div><div><span>MODEL ORBIT RADIUS</span><strong>${moon.orbitRadius} scene units · exaggerated</strong></div><div><span>MODEL RADIUS</span><strong>${moon.radius} scene units · exaggerated</strong></div><div><span>POSITION SOURCE</span><strong>Schematic circular satellite orbit</strong></div></div><p class="ephemeris-note">Current orbital phase, eccentricity, inclination, libration and barycentric motion are not fetched from JPL Horizons. Visual radii are exaggerated and Pluto–Charon barycentric motion is simplified.</p>`;
 }
 async function loadEarthRoads(): Promise<void> {
   const earth = solarSystem.bodies.find((item) => item.definition.name === "Earth");
