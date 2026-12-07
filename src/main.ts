@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
-import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";\nimport { COSMIC_CATALOG } from "./astronomy/CosmicCatalog";
+import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
+import { COSMIC_CATALOG } from "./astronomy/CosmicCatalog";
 import { createEarthSunDemo } from "./physics/createEarthSunDemo";
 import { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";
 import { CosmicClock } from "./time/CosmicClock";
@@ -120,7 +121,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, view.camera);
-  const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh), ...view.cosmicCatalog.objects], true);
+  const hits = raycaster.intersectObjects([solarSystem.sun, ...solarSystem.bodies.map((body) => body.mesh), ...solarSystem.moons, ...view.cosmicCatalog.objects], true);
   if (!hits.length) return;
   const entry = entries.find((item) => item.name === hits[0].object.name);
   if (entry) {
@@ -128,7 +129,11 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
     const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
+    const moon = solarSystem.moons.find((item) => item.name === entry.name);
+    const cosmic = view.cosmicCatalog.objects.find((item) => item.name === entry.name);
     if (body) focusBody(body.mesh, body.definition.radius);
+    else if (moon) focusBody(moon, moon.geometry.parameters.radius);
+    else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
     else focusBody(solarSystem.sun, 2.8);
   }
 });
