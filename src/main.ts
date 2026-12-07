@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
 import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
+import { EarthRoadOverlay } from "./astronomy/EarthRoadOverlay";
 import { COSMIC_CATALOG } from "./astronomy/CosmicCatalog";
 import { createEarthSunDemo } from "./physics/createEarthSunDemo";
 import { PhysicsRenderBridge } from "./physics/PhysicsRenderBridge";
@@ -38,6 +39,7 @@ const solarSystem = new SolarSystem({
 });
 view.scene.add(solarSystem.group);
 const physics = new PhysicsRenderBridge(createEarthSunDemo(), solarSystem);
+const earthRoadOverlay = new EarthRoadOverlay();
 const cosmicClock = new CosmicClock();
 let timeScale = 1;
 let paused = false;
@@ -60,7 +62,7 @@ engine.add(view);
 function focusBody(object: THREE.Object3D, radius = 1): void {
   const target = object.getWorldPosition(new THREE.Vector3());
   const direction = view.camera.position.clone().sub(view.controls.target).normalize();
-  const distance = Math.max(radius * 5, 8);
+  const distance = object.name === "Earth" ? 1.65 : Math.max(radius * 5, 8);
   view.controls.target.copy(target);
   view.camera.position.copy(target).addScaledVector(direction, distance);
   view.controls.update();
@@ -82,7 +84,16 @@ function selectBody(name: string): void {
   });
 }
 function showBody(name: string, type: string, description: string, symbol: string, stats = ""): void {
-  info!.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}`;
+  const earthRoadStatus = name === "Earth" ? '<p class="earth-roads-status">Loading road vectors from OpenStreetMap…</p>' : "";
+  info!.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}${earthRoadStatus}`;
+}
+async function loadEarthRoads(): Promise<void> {
+  const earth = solarSystem.bodies.find((item) => item.definition.name === "Earth");
+  if (!earth) return;
+  const status = await earthRoadOverlay.loadVisibleArea(earth.mesh, view.camera);
+  const statusElement = info!.querySelector<HTMLElement>(".earth-roads-status");
+  if (statusElement) statusElement.textContent = status;
+}
 }
 const entries = [
   { name: "Sun", type: "Star · G2V", description: "The star at the center of our Solar System. Its gravity governs the orbits of the planets.", symbol: "☉" },
@@ -109,6 +120,7 @@ for (const entry of entries) {
     else if (moon) focusBody(moon, moon.geometry.parameters.radius);
     else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
     else focusBody(solarSystem.sun, 2.8);
+    if (entry.name === "Earth") void loadEarthRoads();
   });
   list.appendChild(button);
 }
@@ -202,4 +214,4 @@ window.addEventListener("keydown", (event) => {
 engine.start();
 const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
 if (startupOverlay) { startupOverlay.dataset.ready = "true"; startupOverlay.remove(); }
-window.addEventListener("beforeunload", () => { engine.dispose(); solarSystem.dispose(); }, { once: true });
+window.addEventListener("beforeunload", () => { engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
