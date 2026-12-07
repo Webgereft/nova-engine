@@ -16,6 +16,35 @@ const DEFINITIONS: BodyDefinition[] = [
   { name: "Neptune", eccentricity: 0.01, inclination: 0.03, type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." }
 ];
 
+export interface MoonDefinition {
+  name: string;
+  parent: string;
+  radius: number;
+  orbitRadius: number;
+  orbitPeriodDays: number;
+  color: number;
+  description: string;
+}
+
+/** Selected major natural satellites; distances and sizes are visually exaggerated for browser visibility. */
+export const MOON_CATALOG: MoonDefinition[] = [
+  { name: "Moon", parent: "Earth", radius: .18, orbitRadius: 1.45, orbitPeriodDays: 27.3, color: 0xb9b8b2, description: "Earth's natural satellite, with ancient impact basins and a heavily cratered surface." },
+  { name: "Phobos", parent: "Mars", radius: .075, orbitRadius: .78, orbitPeriodDays: .32, color: 0x8e8278, description: "The larger and closer of Mars's two small irregular moons." },
+  { name: "Deimos", parent: "Mars", radius: .055, orbitRadius: 1.05, orbitPeriodDays: 1.26, color: 0xa59a8b, description: "A small, distant, irregular moon of Mars." },
+  { name: "Io", parent: "Jupiter", radius: .16, orbitRadius: 2.45, orbitPeriodDays: 1.77, color: 0xd8bd62, description: "Jupiter's volcanic moon, shaped by intense tidal heating." },
+  { name: "Europa", parent: "Jupiter", radius: .14, orbitRadius: 3.05, orbitPeriodDays: 3.55, color: 0xc9c3ad, description: "An icy moon with a fractured surface and a likely subsurface ocean." },
+  { name: "Ganymede", parent: "Jupiter", radius: .22, orbitRadius: 3.8, orbitPeriodDays: 7.15, color: 0x9c9587, description: "The largest moon in the Solar System, with its own magnetic field." },
+  { name: "Callisto", parent: "Jupiter", radius: .19, orbitRadius: 4.65, orbitPeriodDays: 16.69, color: 0x77736c, description: "A heavily cratered icy moon orbiting Jupiter." },
+  { name: "Mimas", parent: "Saturn", radius: .075, orbitRadius: 1.95, orbitPeriodDays: .94, color: 0xaaa79c, description: "A small icy Saturnian moon marked by a large impact crater." },
+  { name: "Enceladus", parent: "Saturn", radius: .095, orbitRadius: 2.35, orbitPeriodDays: 1.37, color: 0xe4e4df, description: "An icy moon that ejects water-rich plumes from its south polar region." },
+  { name: "Titan", parent: "Saturn", radius: .21, orbitRadius: 3.1, orbitPeriodDays: 15.95, color: 0xc99454, description: "Saturn's largest moon, with a thick nitrogen-rich atmosphere and surface lakes." },
+  { name: "Rhea", parent: "Saturn", radius: .12, orbitRadius: 3.8, orbitPeriodDays: 4.52, color: 0xbab8b1, description: "An icy, cratered moon of Saturn." },
+  { name: "Titania", parent: "Uranus", radius: .12, orbitRadius: 1.8, orbitPeriodDays: 8.71, color: 0xaaa8a1, description: "The largest moon of Uranus, with large canyons and impact craters." },
+  { name: "Oberon", parent: "Uranus", radius: .11, orbitRadius: 2.35, orbitPeriodDays: 13.46, color: 0x8f8c85, description: "A distant icy moon of Uranus with a cratered surface." },
+  { name: "Triton", parent: "Neptune", radius: .16, orbitRadius: 1.9, orbitPeriodDays: 5.88, color: 0xc2bdb2, description: "Neptune's large retrograde moon, with a cold icy surface and nitrogen geysers." },
+  { name: "Charon", parent: "Pluto", radius: .13, orbitRadius: 1.0, orbitPeriodDays: 6.39, color: 0xaaa49a, description: "Pluto's largest companion; Pluto and Charon orbit a shared barycenter." }
+];
+
 export interface CelestialBody {
   definition: BodyDefinition;
   mesh: THREE.Mesh;
@@ -253,7 +282,7 @@ function makeSaturnRings(): THREE.Mesh {
 
 export class SolarSystem {
   readonly group = new THREE.Group();
-  readonly bodies: CelestialBody[] = [];
+  readonly bodies: CelestialBody[] = [];\n  readonly moons: THREE.Mesh[] = [];\n  private readonly moonOrbits: Array<{ mesh: THREE.Mesh; angle: number; speed: number }> = [];
   readonly sun: THREE.Mesh;
   private simulationDays = 0;
   private readonly textureQuality: SolarTextureQuality;
@@ -311,6 +340,22 @@ export class SolarSystem {
       this.sun.add(corona);
     }
     DEFINITIONS.forEach((definition) => this.addPlanet(definition));
+    for (const moon of MOON_CATALOG) {
+      const parent = this.bodies.find((body) => body.definition.name === moon.parent);
+      if (!parent) continue;
+      const orbit = new THREE.Group();
+      orbit.name = moon.name + "_ORBIT";
+      const moonMaterial = new THREE.MeshStandardMaterial({ color: moon.color, roughness: .96, metalness: 0 });
+      const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 32, 24), moonMaterial);
+      moonMesh.name = moon.name;
+      moonMesh.position.x = moon.orbitRadius;
+      moonMesh.castShadow = true;
+      moonMesh.receiveShadow = true;
+      orbit.add(moonMesh);
+      parent.mesh.add(orbit);
+      this.moons.push(moonMesh);
+      this.moonOrbits.push({ mesh: orbit, angle: Math.random() * Math.PI * 2, speed: (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
+    }
   }
 
   private addPlanet(definition: BodyDefinition): void {
@@ -395,7 +440,7 @@ export class SolarSystem {
       body.pivot.rotation.y = -trueAnomaly;
       body.pivot.rotation.x = d.inclination;
       body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
-      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
+      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;\n    }\n    for (const moon of this.moonOrbits) {\n      moon.angle += deltaSeconds * timeScale * moon.speed * .025;\n      moon.mesh.rotation.y = moon.angle;\n    }\n    for (const body of this.bodies) {
     }
   }
 
