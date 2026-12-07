@@ -2,18 +2,18 @@ import * as THREE from "three";
 
 export interface BodyDefinition {
   name: string; type: string; radius: number; orbitRadius: number;
-  orbitPeriod: number; rotationPeriod: number; color: number; description: string;
+  orbitPeriod: number; rotationPeriod: number; eccentricity: number; inclination: number; color: number; description: string;
 }
 
 const DEFINITIONS: BodyDefinition[] = [
-  { name: "Mercury", type: "Terrestrial planet", radius: .38, orbitRadius: 8, orbitPeriod: .24, rotationPeriod: 58.6, color: 0x9b938b, description: "The smallest planet, with a heavily cratered rocky surface." },
-  { name: "Venus", type: "Terrestrial planet", radius: .62, orbitRadius: 11, orbitPeriod: .62, rotationPeriod: -243, color: 0xd7ae76, description: "A dense atmosphere and an intense greenhouse effect define Venus." },
-  { name: "Earth", type: "Terrestrial planet", radius: .66, orbitRadius: 15, orbitPeriod: 1, rotationPeriod: 1, color: 0x438de0, description: "Our home world, with liquid water on its surface." },
-  { name: "Mars", type: "Terrestrial planet", radius: .5, orbitRadius: 19, orbitPeriod: 1.88, rotationPeriod: 1.03, color: 0xc96d4b, description: "A cold desert world with the largest volcano in the Solar System." },
-  { name: "Jupiter", type: "Gas giant", radius: 1.8, orbitRadius: 27, orbitPeriod: 11.86, rotationPeriod: .41, color: 0xc9a47e, description: "The largest planet, known for its powerful storms." },
-  { name: "Saturn", type: "Gas giant", radius: 1.5, orbitRadius: 35, orbitPeriod: 29.4, rotationPeriod: .45, color: 0xd8c18d, description: "A gas giant surrounded by a broad system of icy rings." },
-  { name: "Uranus", type: "Ice giant", radius: 1.05, orbitRadius: 43, orbitPeriod: 84, rotationPeriod: -.72, color: 0x8acfd2, description: "An ice giant that rotates with an extreme axial tilt." },
-  { name: "Neptune", type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." }
+  { name: "Mercury", eccentricity: 0.206, inclination: 0.034, type: "Terrestrial planet", radius: .38, orbitRadius: 8, orbitPeriod: .24, rotationPeriod: 58.6, color: 0x9b938b, description: "The smallest planet, with a heavily cratered rocky surface." },
+  { name: "Venus", eccentricity: 0.007, inclination: 0.059, type: "Terrestrial planet", radius: .62, orbitRadius: 11, orbitPeriod: .62, rotationPeriod: -243, color: 0xd7ae76, description: "A dense atmosphere and an intense greenhouse effect define Venus." },
+  { name: "Earth", eccentricity: 0.017, inclination: 0, type: "Terrestrial planet", radius: .66, orbitRadius: 15, orbitPeriod: 1, rotationPeriod: 1, color: 0x438de0, description: "Our home world, with liquid water on its surface." },
+  { name: "Mars", eccentricity: 0.093, inclination: 0.032, type: "Terrestrial planet", radius: .5, orbitRadius: 19, orbitPeriod: 1.88, rotationPeriod: 1.03, color: 0xc96d4b, description: "A cold desert world with the largest volcano in the Solar System." },
+  { name: "Jupiter", eccentricity: 0.049, inclination: 0.023, type: "Gas giant", radius: 1.8, orbitRadius: 27, orbitPeriod: 11.86, rotationPeriod: .41, color: 0xc9a47e, description: "The largest planet, known for its powerful storms." },
+  { name: "Saturn", eccentricity: 0.057, inclination: 0.043, type: "Gas giant", radius: 1.5, orbitRadius: 35, orbitPeriod: 29.4, rotationPeriod: .45, color: 0xd8c18d, description: "A gas giant surrounded by a broad system of icy rings." },
+  { name: "Uranus", eccentricity: 0.046, inclination: 0.013, type: "Ice giant", radius: 1.05, orbitRadius: 43, orbitPeriod: 84, rotationPeriod: -.72, color: 0x8acfd2, description: "An ice giant that rotates with an extreme axial tilt." },
+  { name: "Neptune", eccentricity: 0.01, inclination: 0.03, type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." }
 ];
 
 export interface CelestialBody {
@@ -301,14 +301,17 @@ export class SolarSystem {
     if (definition.name === "Uranus") mesh.rotation.z = Math.PI * .48;
 
     const points: THREE.Vector3[] = [];
-    for (let i = 0; i <= 192; i++) {
-      const a = i / 192 * Math.PI * 2;
-      points.push(new THREE.Vector3(Math.cos(a) * definition.orbitRadius, 0, Math.sin(a) * definition.orbitRadius));
+    for (let i = 0; i <= 256; i++) {
+      const anomaly = i / 256 * Math.PI * 2;
+      const radius = definition.orbitRadius * (1 - definition.eccentricity ** 2) / (1 + definition.eccentricity * Math.cos(anomaly));
+      points.push(new THREE.Vector3(Math.cos(anomaly) * radius, 0, Math.sin(anomaly) * radius));
     }
-    this.group.add(new THREE.LineLoop(
+    const orbit = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(points),
       new THREE.LineBasicMaterial({ color: 0x34425f, transparent: true, opacity: .72 })
-    ));
+    );
+    orbit.rotation.x = definition.inclination;
+    this.group.add(orbit);
     this.bodies.push({ definition, mesh, pivot, clouds, atmosphere });
   }
 
@@ -317,7 +320,21 @@ export class SolarSystem {
     this.sun.rotation.y += deltaSeconds * .12;
     for (const body of this.bodies) {
       const d = body.definition;
-      body.pivot.rotation.y = -(this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
+      const meanAnomaly = (this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
+      let eccentricAnomaly = meanAnomaly;
+      // Newton-Raphson solve of Kepler's equation: M = E - e sin(E).
+      for (let iteration = 0; iteration < 5; iteration++) {
+        eccentricAnomaly -= (eccentricAnomaly - d.eccentricity * Math.sin(eccentricAnomaly) - meanAnomaly) /
+          (1 - d.eccentricity * Math.cos(eccentricAnomaly));
+      }
+      const trueAnomaly = 2 * Math.atan2(
+        Math.sqrt(1 + d.eccentricity) * Math.sin(eccentricAnomaly / 2),
+        Math.sqrt(1 - d.eccentricity) * Math.cos(eccentricAnomaly / 2)
+      );
+      const orbitalDistance = d.orbitRadius * (1 - d.eccentricity * Math.cos(eccentricAnomaly));
+      body.mesh.position.x = orbitalDistance;
+      body.pivot.rotation.y = -trueAnomaly;
+      body.pivot.rotation.x = d.inclination;
       body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
       if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
     }
@@ -328,6 +345,8 @@ export class SolarSystem {
     this.sun.rotation.y = 0;
     for (const body of this.bodies) {
       body.pivot.rotation.y = 0;
+      body.pivot.rotation.x = body.definition.inclination;
+      body.mesh.position.x = body.definition.orbitRadius;
       body.mesh.rotation.y = 0;
       if (body.clouds) body.clouds.rotation.y = 0;
     }
