@@ -177,6 +177,21 @@ function makeSaturnRings(): THREE.Mesh {
     vertexColors: true, side: THREE.DoubleSide, roughness: .92,
     transparent: true, opacity: .9, depthWrite: false
   });
+  // High-resolution Saturn ring transparency map; retain procedural banding if it fails.
+  const ringLoader = new THREE.TextureLoader();
+  ringLoader.setCrossOrigin("anonymous");
+  ringLoader.load(
+    "https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png",
+    (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      material.map = texture;
+      material.alphaMap = texture;
+      material.transparent = true;
+      material.needsUpdate = true;
+    },
+    undefined,
+    () => console.warn("NOVA ENGINE: Saturn ring map unavailable; procedural rings retained.")
+  );
   const ring = new THREE.Mesh(geometry, material);
   ring.rotation.x = -Math.PI / 2.35;
   return ring;
