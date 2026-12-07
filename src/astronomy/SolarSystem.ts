@@ -121,10 +121,10 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
   if (mobile && !mobileHeroBodies.includes(name)) return fallback;
   if (!file) return fallback;
   // 4K equirectangular maps use roughly 32 MiB each after GPU upload (RGBA8).
-  // Prioritize a few hero worlds instead of blindly loading 4K for every body.
-  // 8K maps are memory-heavy (about 256 MiB uncompressed each). Reserve them
-  // for Earth and the Moon on capable desktop GPUs; use 4K for other hero bodies.
-  const use8K = quality.prefer4K && quality.maxTextureSize >= 8192 && ["Mercury", "Venus", "Earth", "Mars", "Moon"].includes(name);
+  // An 8K map can use about 256 MiB uncompressed, so reserve that tier for
+  // Earth's primary surface map on desktop GPUs only. This avoids loading
+  // several 8K planetary maps at startup and protects mobile/low-memory GPUs.
+  const use8K = !mobile && quality.prefer4K && quality.maxTextureSize >= 8192 && name === "Earth";
   const use4K = quality.prefer4K && quality.highResolutionBodies.includes(name);
   const candidates = use8K
     ? [file.replace(/^2k_/, "8k_"), file.replace(/^2k_/, "4k_"), file]
@@ -403,7 +403,7 @@ function makeSaturnRings(): THREE.Mesh {
   // High-resolution Saturn ring transparency map; retain procedural banding if it fails.
   const ringLoader = new THREE.TextureLoader();
   ringLoader.setCrossOrigin("anonymous");
-  const ringMaps = ["8k_saturn_ring_alpha.png", "4k_saturn_ring_alpha.png", "2k_saturn_ring_alpha.png"];
+  const ringMaps = ["4k_saturn_ring_alpha.png", "2k_saturn_ring_alpha.png"];
   const ringHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
   const loadRingMap = (mapIndex: number, hostIndex = 0): void => {
     if (mapIndex >= ringMaps.length) {
@@ -652,9 +652,7 @@ export class SolarSystem {
       // Keep the procedural map visible while the remote image loads or if it fails.
       const cloudLoader = new THREE.TextureLoader();
       cloudLoader.setCrossOrigin("anonymous");
-      const cloudMaps = this.textureQuality.maxTextureSize >= 8192 && this.textureQuality.prefer4K
-        ? ["8k_earth_clouds.jpg", "4k_earth_clouds.jpg", "2k_earth_clouds.jpg"]
-        : ["4k_earth_clouds.jpg", "2k_earth_clouds.jpg"];
+      const cloudMaps = ["4k_earth_clouds.jpg", "2k_earth_clouds.jpg"];
       const cloudHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
       const loadCloudMap = (mapIndex: number, hostIndex = 0): void => {
         if (mapIndex >= cloudMaps.length) {
