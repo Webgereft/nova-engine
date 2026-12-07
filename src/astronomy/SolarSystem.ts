@@ -128,7 +128,31 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
   const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
   const loadCandidate = (index: number, hostIndex = 0): void => {
     if (index >= candidates.length) {
-      console.warn(`NOVA ENGINE: texture unavailable for ${name} from both image hosts; procedural fallback retained.`);
+      if (name === "Earth") {
+        // NASA Blue Marble Next Generation global January composite (5400×2700).
+        // Keep the 8K Solar System Scope map as first choice; use this public
+        // scientific global image as a genuine imagery fallback, not generated art.
+        loader.load(
+          "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg",
+          (texture) => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.anisotropy = Math.min(quality.maxAnisotropy, 8);
+            const mesh = solarTextureTargets.get(name);
+            if (mesh) {
+              const material = mesh.material as THREE.MeshStandardMaterial;
+              const previous = material.map;
+              material.map = texture;
+              material.needsUpdate = true;
+              previous?.dispose();
+            } else texture.dispose();
+          },
+          undefined,
+          () => console.warn(`NOVA ENGINE: no Earth imagery source responded; procedural fallback retained.`)
+        );
+      } else {
+        console.warn(`NOVA ENGINE: texture unavailable for ${name} from both image hosts; procedural fallback retained.`);
+      }
       return;
     }
     if (hostIndex >= hosts.length) {
