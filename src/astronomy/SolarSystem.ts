@@ -261,6 +261,43 @@ function makeEarthCloudTexture(): THREE.CanvasTexture {
   return texture;
 }
 
+function loadEarthBathymetryMap(material: THREE.MeshStandardMaterial, quality: SolarTextureQuality): void {
+  // Blue Marble topography/bathymetry relief is used as a broad global fallback.
+  // This layer is intentionally subtle: it supplements, not replaces, scientific DEMs.
+  const maps = quality.prefer4K
+    ? ["4k_earth_bathymetry.jpg", "2k_earth_bathymetry.jpg"]
+    : ["2k_earth_bathymetry.jpg"];
+  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
+  const load = (mapIndex: number, hostIndex = 0): void => {
+    if (mapIndex >= maps.length) {
+      console.warn("NOVA ENGINE: global Earth bathymetry map unavailable; existing surface relief retained.");
+      return;
+    }
+    if (hostIndex >= hosts.length) {
+      load(mapIndex + 1, 0);
+      return;
+    }
+    loader.load(
+      `https://${hosts[hostIndex]}/textures/download/${maps[mapIndex]}`,
+      (texture) => {
+        texture.colorSpace = THREE.NoColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(quality.maxAnisotropy, 8);
+        const previous = material.bumpMap;
+        material.bumpMap = texture;
+        material.bumpScale = .012;
+        material.needsUpdate = true;
+        previous?.dispose();
+      },
+      undefined,
+      () => load(mapIndex, hostIndex + 1)
+    );
+  };
+  load(0);
+}
+
 function loadEarthNormalMap(material: THREE.MeshStandardMaterial, quality: SolarTextureQuality): void {
   // Real Earth normal imagery encodes terrain and coastline detail far beyond
   // the synthetic fallback relief map. Prefer 8K only on GPUs that support it.
@@ -487,6 +524,7 @@ export class SolarSystem {
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 256, 192), material);
     if (definition.name === "Earth") loadEarthNormalMap(material, this.textureQuality);
+    if (definition.name === "Earth") loadEarthBathymetryMap(material, this.textureQuality);
     // Earth's city lights are loaded as real imagery and shown as an emissive overlay.
     // Keep the map 4K-first to limit GPU memory; use 2K if the high-res map is unavailable.
     if (definition.name === "Earth") {
