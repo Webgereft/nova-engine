@@ -344,6 +344,14 @@ window.addEventListener("keydown", (event) => {
   }
 });
 engine.start();
+// Keep the startup overlay until the first animation frame has had a chance to
+// render. If WebGL fails during the first frame, index.html can still display
+// the startup error instead of leaving a blank viewport.
 const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
-if (startupOverlay) { startupOverlay.dataset.ready = "true"; startupOverlay.remove(); }
+requestAnimationFrame(() => {
+  if (startupOverlay && startupOverlay.isConnected) {
+    startupOverlay.dataset.ready = "true";
+    startupOverlay.remove();
+  }
+});
 window.addEventListener("beforeunload", () => { cancelAnimationFrame(focusAnimationFrame); googleEarth.dispose(); engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
