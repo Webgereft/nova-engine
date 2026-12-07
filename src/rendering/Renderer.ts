@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { EngineModule } from "../core/Engine";
 import { createSceneVisualLayer } from "../scene/SceneVisualLayer";
-import { rendererPixelRatio } from "./RenderResolution";
+import { rendererPixelRatio, renderResolution } from "./RenderResolution";
 import { DEFAULT_SOLAR_SYSTEM_FRAME, applyCameraFrame } from "./SceneCameraFraming";
 
 export class Renderer implements EngineModule {
@@ -59,8 +59,8 @@ export class Renderer implements EngineModule {
       throw new Error("NOVA ENGINE could not initialize WebGL.", { cause: error });
     }
     const mobile = window.matchMedia("(max-width: 700px)").matches;
-    this.renderer.setPixelRatio(rendererPixelRatio(window.devicePixelRatio || 1, mobile));
-    this.renderer.setSize(host.clientWidth, host.clientHeight);
+    this.applyResolution(host.clientWidth, host.clientHeight, mobile);
+    console.info(`NOVA ENGINE GPU limits: max texture ${this.renderer.capabilities.maxTextureSize}px, max anisotropy ${this.renderer.capabilities.getMaxAnisotropy()}x`);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     const mobileDevice = window.matchMedia("(max-width: 700px)").matches;
     this.renderer.shadowMap.enabled = !mobileDevice;
@@ -127,13 +127,19 @@ export class Renderer implements EngineModule {
     this.scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: 0xc7d8ff, size: .8, sizeAttenuation: true })));
   }
 
+  private applyResolution(width: number, height: number, mobile: boolean): void {
+    const requestedRatio = rendererPixelRatio(window.devicePixelRatio || 1, mobile);
+    const resolution = renderResolution(width, height, requestedRatio);
+    this.renderer.setPixelRatio(resolution.pixelRatio);
+    this.renderer.setSize(resolution.width, resolution.height);
+  }
+
   private resize(): void {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(rendererPixelRatio(window.devicePixelRatio || 1, window.matchMedia("(max-width: 700px)").matches));
-    this.renderer.setSize(width, height);
+    this.applyResolution(width, height, window.matchMedia("(max-width: 700px)").matches);
   }
 
   update(deltaSeconds: number): void {
