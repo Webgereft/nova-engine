@@ -51,7 +51,7 @@ This physics module is currently a standalone simulation layer. The visual plane
 
 ## Planet rendering (Build 003)
 
-The solar-system scene now uses high-detail equirectangular planetary surface maps from Solar System Scope (based on NASA imagery and elevation data) for Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. The engine attempts to load them asynchronously from the Solar System Scope texture library; if a download fails, its procedural canvas texture remains as an offline fallback. Earth keeps its separate cloud shell and atmospheric rim; Saturn has a stylized ring mesh.
+The solar-system scene now uses high-detail equirectangular planetary surface maps from Solar System Scope (based on NASA imagery and elevation data) for the Sun, Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. The engine attempts to load them asynchronously from the Solar System Scope texture library; if a download fails, its procedural canvas texture remains as an offline fallback. The Sun now uses a mapped surface and a soft GPU-friendly corona bloom. Earth keeps its separate cloud shell and atmospheric rim; Saturn has a stylized ring mesh.
 
 **Texture attribution:** Solar System Scope / INOVE, https://www.solarsystemscope.com/textures/ — textures distributed under CC BY 4.0. Include attribution and the license link when redistributing these assets. These global maps are visual reconstructions based on spacecraft imagery and elevation data; some regions are interpolated or artistically enhanced, and they are not intended for scientific analysis. The external texture host must be reachable for the photorealistic maps to load.
 
