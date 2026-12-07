@@ -447,8 +447,8 @@ export class SolarSystem {
       metalness: 0
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 256, 192), material);
-    // Earth's night-side city lights add a second, real-data layer to the day map.
-    // Use a modest 4K-first texture to avoid another oversized 8K GPU allocation.
+    // Earth's city lights are loaded as real imagery and shown as an emissive overlay.
+    // Keep the map 4K-first to limit GPU memory; use 2K if the high-res map is unavailable.
     if (definition.name === "Earth") {
       material.emissive = new THREE.Color(0xffffff);
       material.emissiveIntensity = 1.15;
@@ -458,7 +458,7 @@ export class SolarSystem {
       const nightHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
       const loadNightMap = (mapIndex: number, hostIndex = 0): void => {
         if (mapIndex >= nightMaps.length) {
-          console.warn("NOVA ENGINE: Earth night-light map unavailable; day texture remains active.");
+          console.warn("NOVA ENGINE: Earth night-light map unavailable; day map stays active.");
           return;
         }
         if (hostIndex >= nightHosts.length) {
@@ -471,7 +471,20 @@ export class SolarSystem {
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.wrapS = THREE.RepeatWrapping;
             texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
-            material.emissiveMap = texture;
+            material.userData.novaNightMap = texture;
+            material.onBeforeCompile = (shader) => {
+              shader.uniforms.novaNightMap = { value: texture };
+              shader.fragmentShader = shader.fragmentShader.replace(
+                "#include <common>",
+                "#include <common>\\n uniform sampler2D novaNightMap;"
+              ).replace(
+                "#include <map_fragment>",
+                `#include <map_fragment>
+                vec3 novaCityLights = texture2D(novaNightMap, vMapUv).rgb;
+                float novaNightMask = smoothstep(0.35, -0.15, dot(normalize(normal), normalize(vec3(1.0, 0.15, 0.0))));
+                diffuseColor.rgb = mix(diffuseColor.rgb, novaCityLights * 2.0, novaNightMask);`
+              );
+            };
             material.needsUpdate = true;
           },
           undefined,
