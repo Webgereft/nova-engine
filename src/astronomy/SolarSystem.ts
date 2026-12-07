@@ -51,17 +51,23 @@ const REAL_TEXTURES: Record<string, string> = {
 };
 
 export interface SolarTextureQuality {
-  /** Enable 4K map attempts only on desktop-class devices with adequate GPU texture limits. */
+  /** Names with priority for 4K maps, limiting peak VRAM use on large systems. */
   prefer4K: boolean;
   maxAnisotropy: number;
+  highResolutionBodies: string[];
 }
 
-const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = { prefer4K: false, maxAnisotropy: 8 };
+const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
+  prefer4K: false, maxAnisotropy: 8, highResolutionBodies: ["Earth", "Jupiter", "Saturn"]
+};
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
   const file = REAL_TEXTURES[name];
   if (!file) return fallback;
-  const candidates = quality.prefer4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
+  // 4K equirectangular maps use roughly 32 MiB each after GPU upload (RGBA8).
+  // Prioritize a few hero worlds instead of blindly loading 4K for every body.
+  const use4K = quality.prefer4K && quality.highResolutionBodies.includes(name);
+  const candidates = use4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
   const loadCandidate = (index: number): void => {
