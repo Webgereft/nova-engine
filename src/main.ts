@@ -343,15 +343,14 @@ window.addEventListener("keydown", (event) => {
     zoomOut.click();
   }
 });
-engine.start();
-// Keep the startup overlay until the first animation frame has had a chance to
-// render. If WebGL fails during the first frame, index.html can still display
-// the startup error instead of leaving a blank viewport.
+// Remove the startup overlay only after Three.js confirms a successful render.
+// Merely reaching requestAnimationFrame does not prove that WebGL rendered.
 const startupOverlay = document.querySelector<HTMLElement>("#startup-overlay");
-requestAnimationFrame(() => {
+host.addEventListener("nova:first-frame", () => {
   if (startupOverlay && startupOverlay.isConnected) {
     startupOverlay.dataset.ready = "true";
     startupOverlay.remove();
   }
-});
+}, { once: true });
+engine.start();
 window.addEventListener("beforeunload", () => { cancelAnimationFrame(focusAnimationFrame); googleEarth.dispose(); engine.dispose(); earthRoadOverlay.dispose(); solarSystem.dispose(); }, { once: true });
