@@ -27,6 +27,8 @@ export interface HorizonsQueryOptions {
   /** Horizons center; 500@10 is the Sun center. */
   center?: string;
   signal?: AbortSignal;
+  /** Same-origin/server proxy endpoint; do not call JPL directly from browser code. */
+  proxyUrl: string;
 }
 
 const DEFAULT_CENTER = "500@10";
@@ -42,10 +44,9 @@ function parseVectorState(responseText: string, target: string, epochUTC: string
   const line = lines.find((candidate) => candidate.trim().length > 0);
   if (!line) throw new Error(`JPL Horizons vector row is empty for ${target}.`);
 
-  // VEC_TABLE=2 provides date, XYZ, VX/VY/VZ, light-time and range.
-  // Horizons rows are whitespace-separated, with the calendar date at column 0.
-  const values = line.trim().split(/\s+/);
-  const numeric = values.slice(1).map(Number);
+  // CSV row: Julian date, calendar date, XYZ, VX/VY/VZ, light-time, range, range-rate.
+  const values = line.split(",").map((value) => value.trim());
+  const numeric = values.slice(2).map(Number);
   if (numeric.length < 7 || numeric.slice(0, 7).some((value) => !Number.isFinite(value))) {
     throw new Error(`Could not parse JPL Horizons vector row for ${target}.`);
   }
@@ -60,7 +61,7 @@ function parseVectorState(responseText: string, target: string, epochUTC: string
   };
 }
 
-/** Fetch one current heliocentric vector state from the official JPL Horizons API. */
+/** Fetch one state through a server-side proxy which forwards the query to JPL. */
 export async function fetchHorizonsState(options: HorizonsQueryOptions): Promise< HorizonsState > {
   if (!options.target.trim() || !options.command.trim()) {
     throw new Error("Horizons target name and command ID are required.");
@@ -68,7 +69,9 @@ export async function fetchHorizonsState(options: HorizonsQueryOptions): Promise
 
   const epochUTC = options.epochUTC ?? new Date().toISOString();
   const center = options.center ?? DEFAULT_CENTER;
-  const url = new URL("https://ssd.jpl.nasa.gov/api/horizons.api");
+  // JPL Horizons API is not meant to be embedded directly in public websites.
+  // Configure a server-side proxy endpoint and keep the official API keyless upstream.
+  const url = new URL(options.proxyUrl, globalThis.location?.origin ?? "https://localhost");
   const params: Record<string, string> = {
     format: "text",
     COMMAND: options.command,
@@ -79,14 +82,16 @@ export async function fetchHorizonsState(options: HorizonsQueryOptions): Promise
     START_TIME: epochUTC,
     STOP_TIME: epochUTC,
     STEP_SIZE: "1 d",
-    REF_PLANE: "ECLIPTIC",
+    REF_PLANE: "FRAME",
     REF_SYSTEM: "ICRF",
     VEC_TABLE: "2",
     VEC_CORR: "NONE",
     OUT_UNITS: "AU-D",
+    CSV_FORMAT: "YES",
   };
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
 
+  url.searchParams.set("horizonsTarget", options.target);
   const response = await fetch(url.toString(), { signal: options.signal });
   if (!response.ok) {
     throw new Error(`JPL Horizons request failed: HTTP ${response.status}.`);
@@ -111,10 +116,10 @@ export const JPL_PLANET_COMMANDS = {
 } as const;
 
 /** Fetch current Sun-centered states for the eight planets. */
-export async function fetchCurrentPlanetStates(signal?: AbortSignal): Promise<Map<string, HorizonsState>> {
+export async function fetchCurrentPlanetStates(proxyUrl: string, signal?: AbortSignal): Promise<Map<string, HorizonsState>> {
   const entries = Object.entries(JPL_PLANET_COMMANDS);
   const states = await Promise.all(entries.map(([target, command]) =>
-    fetchHorizonsState({ target, command, signal })
+    fetchHorizonsState({ target, command, proxyUrl, signal })
   ));
   return new Map(states.map((state) => [state.target, state]));
 }
