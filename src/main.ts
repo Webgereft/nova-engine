@@ -91,8 +91,10 @@ googleEarthButton.addEventListener("click", async () => {
 });
 const mobileGraphics = window.matchMedia("(max-width: 700px)").matches;
 const solarSystem = new SolarSystem({
-  // Avoid 4K texture upload on mobile; use it only where the reported GPU limit supports it.
-  prefer4K: !mobileGraphics && view.renderer.capabilities.maxTextureSize >= 4096,
+  // Keep the full 4K set for desktop; on mobile prioritize a 4K Earth map only
+  // when the GPU supports it, limiting memory pressure from all other bodies.
+  prefer4K: view.renderer.capabilities.maxTextureSize >= 4096,
+  highResolutionBodies: mobileGraphics ? ["Earth"] : ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Ceres"],
   maxAnisotropy: view.renderer.capabilities.getMaxAnisotropy(),
   maxTextureSize: view.renderer.capabilities.maxTextureSize
 });
