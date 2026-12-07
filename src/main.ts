@@ -167,7 +167,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
     const cosmic = view.cosmicCatalog.objects.find((item) => item.name === entry.name);
     if (body) focusBody(body.mesh, body.definition.radius);
     else if (moon) focusBody(moon, moon.geometry.parameters.radius);
-    else if (cosmic) focusBody(cosmic, cosmic.geometry.parameters.radius);
+    else if (cosmic) focusBody(cosmic, 1);
     else focusBody(solarSystem.sun, 2.8);
     if (entry.name === "Earth") void loadEarthRoads();
   }
