@@ -1,4 +1,5 @@
-import * as THREE from "three";\nimport { jplApproximatePosition, jplApproximateSemiMajorAxisAU, JPL_APPROXIMATE_SCENE_SCALE } from "./JPLApproximatePositions";
+import * as THREE from "three";
+import { jplApproximatePosition, jplApproximateSemiMajorAxisAU, JPL_APPROXIMATE_SCENE_SCALE } from "./JPLApproximatePositions";
 
 export interface BodyDefinition {
   name: string; type: string; radius: number; orbitRadius: number;
@@ -554,7 +555,8 @@ export class SolarSystem {
               shader.uniforms.novaNightMap = { value: texture };
               shader.fragmentShader = shader.fragmentShader.replace(
                 "#include <common>",
-                "#include <common>\\n uniform sampler2D novaNightMap;"
+                "#include <common>\
+ uniform sampler2D novaNightMap;"
               ).replace(
                 "#include <map_fragment>",
                 `#include <map_fragment>
@@ -672,7 +674,10 @@ export class SolarSystem {
     this.bodies.push({ definition, mesh, pivot, clouds, atmosphere });
   }
 
-  /** Simulation epoch: wall-clock UTC plus the currently simulated day offset. */\n  get ephemerisDate(): Date { return new Date(Date.now() + this.simulationDays * 86400000); }\n\n  update(deltaSeconds: number, timeScale: number): void {
+  /** Simulation epoch: wall-clock UTC plus the currently simulated day offset. */
+  get ephemerisDate(): Date { return new Date(Date.now() + this.simulationDays * 86400000); }
+
+  update(deltaSeconds: number, timeScale: number): void {
     const simulatedDays = deltaSeconds * timeScale * 18;
     this.simulationDays += simulatedDays;
     this.sun.rotation.y += deltaSeconds * .12;
