@@ -1,4 +1,4 @@
-import * as THREE from "three";\nimport { jplApproximatePosition, jplApproximateSemiMajorAxisAU } from "./JPLApproximatePositions";
+import * as THREE from "three";\nimport { jplApproximatePosition, jplApproximateSemiMajorAxisAU, JPL_APPROXIMATE_SCENE_SCALE } from "./JPLApproximatePositions";
 
 export interface BodyDefinition {
   name: string; type: string; radius: number; orbitRadius: number;
@@ -498,7 +498,7 @@ export class SolarSystem {
       const moonMaterial = new THREE.MeshStandardMaterial({ color: moon.color, roughness: .96, metalness: 0 });
       const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(moon.radius, 128, 96), moonMaterial);
       solarTextureTargets.set(moon.name, moonMesh);
-      loadRealPlanetTexture(moon.name, new THREE.Texture(), this.textureQuality);
+      loadRealPlanetTexture(moon.name, makePlanetTexture(moon.name, moon.color), this.textureQuality);
       moonMesh.name = moon.name;
       moonMesh.position.x = moon.orbitRadius;
       moonMesh.castShadow = true;
@@ -506,7 +506,7 @@ export class SolarSystem {
       orbit.add(moonMesh);
       parent.mesh.add(orbit);
       this.moons.push(moonMesh);
-      this.moonOrbits.push({ mesh: orbit, angle: Math.random() * Math.PI * 2, speed: (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
+      this.moonOrbits.push({ mesh: orbit, angle: 0, speed: (Math.PI * 2) / Math.max(.1, moon.orbitPeriodDays) });
     }
   }
 
@@ -647,7 +647,7 @@ export class SolarSystem {
     if (jplAxis) {
       // Draw the same JPL Kepler solution used to place the body, rather than a made-up circular track.
       const epoch = new Date();
-      const visualScale = definition.orbitRadius / jplAxis;
+      const visualScale = JPL_APPROXIMATE_SCENE_SCALE;
       for (let i = 0; i <= 256; i++) {
         const sampleDate = new Date(epoch.getTime() + i / 256 * definition.orbitPeriod * 365.25 * 86400000);
         const positionAU = jplApproximatePosition(definition.name, sampleDate);
@@ -673,7 +673,8 @@ export class SolarSystem {
   }
 
   /** Simulation epoch: wall-clock UTC plus the currently simulated day offset. */\n  get ephemerisDate(): Date { return new Date(Date.now() + this.simulationDays * 86400000); }\n\n  update(deltaSeconds: number, timeScale: number): void {
-    this.simulationDays += deltaSeconds * timeScale * 18;
+    const simulatedDays = deltaSeconds * timeScale * 18;
+    this.simulationDays += simulatedDays;
     this.sun.rotation.y += deltaSeconds * .12;
     const ephemerisDate = this.ephemerisDate;
     for (const body of this.bodies) {
@@ -684,7 +685,7 @@ export class SolarSystem {
         // Planet coordinates come from JPL's time-dependent elements in AU.
         // Scene distances are compressed/exaggerated for navigation, but the
         // direction, orbital phase, eccentricity and inclination are preserved.
-        const visualScale = d.orbitRadius / jplAxis;
+        const visualScale = JPL_APPROXIMATE_SCENE_SCALE;
         body.mesh.position.set(jplPosition.x, jplPosition.z, jplPosition.y).multiplyScalar(visualScale);
         body.pivot.rotation.set(0, 0, 0);
       } else {
@@ -703,11 +704,14 @@ export class SolarSystem {
         body.pivot.rotation.y = -trueAnomaly;
         body.pivot.rotation.x = d.inclination;
       }
-      body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
+      // Spin follows the simulation clock and catalog rotation period (days).
+      body.mesh.rotation.y += simulatedDays * (Math.PI * 2) / d.rotationPeriod;
       if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
     }
     for (const moon of this.moonOrbits) {
-      moon.angle += deltaSeconds * timeScale * moon.speed * .025;
+      // Advance moon orbital phase in simulated days. Orbital sizes and planes
+      // remain visibly exaggerated schematic models, not Horizons states.
+      moon.angle += simulatedDays * moon.speed;
       moon.mesh.rotation.y = moon.angle;
     }
   }
@@ -722,6 +726,7 @@ export class SolarSystem {
       body.mesh.rotation.y = 0;
       if (body.clouds) body.clouds.rotation.y = 0;
     }
+    for (const moon of this.moonOrbits) { moon.angle = 0; moon.mesh.rotation.y = 0; }
   }
 
   dispose(): void {
