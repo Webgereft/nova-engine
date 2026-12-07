@@ -13,7 +13,9 @@ const DEFINITIONS: BodyDefinition[] = [
   { name: "Jupiter", eccentricity: 0.049, inclination: 0.023, type: "Gas giant", radius: 1.8, orbitRadius: 27, orbitPeriod: 11.86, rotationPeriod: .41, color: 0xc9a47e, description: "The largest planet, known for its powerful storms." },
   { name: "Saturn", eccentricity: 0.057, inclination: 0.043, type: "Gas giant", radius: 1.5, orbitRadius: 35, orbitPeriod: 29.4, rotationPeriod: .45, color: 0xd8c18d, description: "A gas giant surrounded by a broad system of icy rings." },
   { name: "Uranus", eccentricity: 0.046, inclination: 0.013, type: "Ice giant", radius: 1.05, orbitRadius: 43, orbitPeriod: 84, rotationPeriod: -.72, color: 0x8acfd2, description: "An ice giant that rotates with an extreme axial tilt." },
-  { name: "Neptune", eccentricity: 0.01, inclination: 0.03, type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." },\n  { name: "Pluto", eccentricity: 0.249, inclination: 0.299, type: "Dwarf planet", radius: .18, orbitRadius: 58, orbitPeriod: 248, rotationPeriod: -.26, color: 0xb9a18b, description: "An icy dwarf planet in the Kuiper Belt, accompanied by Charon and four smaller known moons." },\n  { name: "Ceres", eccentricity: 0.076, inclination: 0.184, type: "Dwarf planet", radius: .13, orbitRadius: 23, orbitPeriod: 4.6, rotationPeriod: .38, color: 0x9a958e, description: "The largest object in the asteroid belt and a dwarf planet with bright salt deposits." }
+  { name: "Neptune", eccentricity: 0.01, inclination: 0.03, type: "Ice giant", radius: 1.02, orbitRadius: 51, orbitPeriod: 164.8, rotationPeriod: .67, color: 0x416ed1, description: "A distant, cold world with very fast winds." },
+  { name: "Pluto", eccentricity: 0.249, inclination: 0.299, type: "Dwarf planet", radius: .18, orbitRadius: 58, orbitPeriod: 248, rotationPeriod: -.26, color: 0xb9a18b, description: "An icy dwarf planet in the Kuiper Belt, accompanied by Charon and four smaller known moons." },
+  { name: "Ceres", eccentricity: 0.076, inclination: 0.184, type: "Dwarf planet", radius: .13, orbitRadius: 23, orbitPeriod: 4.6, rotationPeriod: .38, color: 0x9a958e, description: "The largest object in the asteroid belt and a dwarf planet with bright salt deposits." }
 ];
 
 export interface MoonDefinition {
@@ -282,7 +284,9 @@ function makeSaturnRings(): THREE.Mesh {
 
 export class SolarSystem {
   readonly group = new THREE.Group();
-  readonly bodies: CelestialBody[] = [];\n  readonly moons: THREE.Mesh[] = [];\n  private readonly moonOrbits: Array<{ mesh: THREE.Mesh; angle: number; speed: number }> = [];
+  readonly bodies: CelestialBody[] = [];
+  readonly moons: THREE.Mesh[] = [];
+  private readonly moonOrbits: Array<{ mesh: THREE.Mesh; angle: number; speed: number }> = [];
   readonly sun: THREE.Mesh;
   private simulationDays = 0;
   private readonly textureQuality: SolarTextureQuality;
