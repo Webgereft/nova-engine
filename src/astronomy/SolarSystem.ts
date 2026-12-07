@@ -447,6 +447,39 @@ export class SolarSystem {
       metalness: 0
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 256, 192), material);
+    // Earth's night-side city lights add a second, real-data layer to the day map.
+    // Use a modest 4K-first texture to avoid another oversized 8K GPU allocation.
+    if (definition.name === "Earth") {
+      material.emissive = new THREE.Color(0xffffff);
+      material.emissiveIntensity = 1.15;
+      const nightLoader = new THREE.TextureLoader();
+      nightLoader.setCrossOrigin("anonymous");
+      const nightMaps = ["4k_earth_nightmap.jpg", "2k_earth_nightmap.jpg"];
+      const nightHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+      const loadNightMap = (mapIndex: number, hostIndex = 0): void => {
+        if (mapIndex >= nightMaps.length) {
+          console.warn("NOVA ENGINE: Earth night-light map unavailable; day texture remains active.");
+          return;
+        }
+        if (hostIndex >= nightHosts.length) {
+          loadNightMap(mapIndex + 1, 0);
+          return;
+        }
+        nightLoader.load(
+          `https://${nightHosts[hostIndex]}/textures/download/${nightMaps[mapIndex]}`,
+          (texture) => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
+            material.emissiveMap = texture;
+            material.needsUpdate = true;
+          },
+          undefined,
+          () => loadNightMap(mapIndex, hostIndex + 1)
+        );
+      };
+      loadNightMap(0);
+    }
     // Register the mesh so the asynchronously loaded real-world surface map replaces its procedural fallback.
     solarTextureTargets.set(definition.name, mesh);
     mesh.userData.radius = definition.radius;
