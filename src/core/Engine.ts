@@ -31,7 +31,17 @@ export class Engine {
     const delta = Math.min(Math.max(0, (now - this.previousTime) / 1000), this.maxDelta);
     this.previousTime = now;
     this.elapsed += delta;
-    for (const module of this.modules) module.update(delta, this.elapsed);
+    try {
+      for (const module of this.modules) module.update(delta, this.elapsed);
+    } catch (error) {
+      // A failed update must stop the loop and leave startup diagnostics visible.
+      this.stop();
+      console.error("NOVA ENGINE: animation loop stopped after an update error.", error);
+      window.dispatchEvent(new ErrorEvent("error", {
+        message: error instanceof Error ? error.message : String(error)
+      }));
+      return;
+    }
     this.frameId = requestAnimationFrame(this.tick);
   };
 
