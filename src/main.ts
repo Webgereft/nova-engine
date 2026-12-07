@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { Engine } from "./core/Engine";
 import { Renderer } from "./rendering/Renderer";
-import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";\nimport { jplApproximateSemiMajorAxisAU } from "./astronomy/JPLApproximatePositions";
+import { SolarSystem, MOON_CATALOG } from "./astronomy/SolarSystem";
+import { jplApproximatePosition, jplApproximateSemiMajorAxisAU, jplApproximateNominalError } from "./astronomy/JPLApproximatePositions";
 import { EarthRoadOverlay } from "./astronomy/EarthRoadOverlay";
 import { COSMIC_CATALOG } from "./astronomy/CosmicCatalog";
 import { createEarthSunDemo } from "./physics/createEarthSunDemo";
@@ -128,18 +129,24 @@ function showBody(name: string, type: string, description: string, symbol: strin
   info!.innerHTML = `<div class="object-symbol">${symbol}</div><h1>${name}</h1><div class="object-type">${type}</div><p>${description}</p>${stats}${earthRoadStatus}`;
 }
 function planetaryPositionStats(body: typeof solarSystem.bodies[number]): string {
-  const axisAU = jplApproximateSemiMajorAxisAU(body.definition.name);
+  const name = body.definition.name;
+  const axisAU = jplApproximateSemiMajorAxisAU(name);
+  const position = jplApproximatePosition(name, solarSystem.ephemerisDate);
+  const error = jplApproximateNominalError(name);
   const date = solarSystem.ephemerisDate.toISOString().replace("T", " ").slice(0, 19) + " UTC";
-  const provenance = axisAU
-    ? `<div><span>POSITION SOURCE</span><strong>JPL SSD · Approximate Kepler</strong></div><div><span>EPHEMERIS EPOCH</span><strong>${date}</strong></div><div><span>REFERENCE FRAME</span><strong>J2000 mean ecliptic</strong></div><div><span>VISUAL SCALE</span><strong>Compressed / exaggerated</strong></div>`
-    : `<div><span>POSITION SOURCE</span><strong>Legacy schematic orbit · not JPL</strong></div><div><span>VISUAL SCALE</span><strong>Compressed / exaggerated</strong></div>`;
-  const earthNote = body.definition.name === "Earth"
-    ? '<p class="ephemeris-note">Earth position uses the JPL Earth–Moon barycenter fit; the small Earth-to-barycenter offset is not modeled here.</p>'
-    : "";
+  const provenance = axisAU && position
+    ? `<div><span>POSITION SOURCE</span><strong>JPL SSD · Approximate Kepler</strong></div><div><span>EPHEMERIS EPOCH</span><strong>${date}</strong></div><div><span>REFERENCE FRAME</span><strong>J2000 mean ecliptic</strong></div><div><span>SEMIMAJOR AXIS</span><strong>${axisAU.toFixed(6)} AU</strong></div><div><span>HELIOCENTRIC XYZ</span><strong>${position.x.toFixed(6)}, ${position.y.toFixed(6)}, ${position.z.toFixed(6)} AU</strong></div><div><span>RANGE</span><strong>${position.length().toFixed(6)} AU</strong></div><div><span>JPL NOMINAL ERRORS</span><strong>λ ${error?.longitudeArcsec}″ · φ ${error?.latitudeArcsec}″ · range ${error?.distance1000Km}×1000 km</strong></div><div><span>SCENE SCALE</span><strong>Uniform AU scaling</strong></div>`
+    : `<div><span>POSITION SOURCE</span><strong>Legacy schematic orbit · not JPL</strong></div><div><span>VISUAL SCALE</span><strong>Not physically proportional</strong></div>`;
+  const earthNote = name === "Earth" ? '<p class="ephemeris-note">JPL Table 1 gives the Earth–Moon barycenter, not Earth geocenter. Earth’s offset around that barycenter is not modeled here.</p>' : "";
   const accuracyNote = axisAU
-    ? '<p class="ephemeris-note">JPL published approximate elements (fit valid 1800–2050), not a full Horizons/DE high-precision ephemeris. Scene distance and body sizes are visualized, not to scale.</p>'
-    : '<p class="ephemeris-note">This object is not yet integrated with the JPL planetary fit; its current orbit is only a visual placeholder.</p>';
-  return `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div>${provenance}</div>${earthNote}${accuracyNote}`;
+    ? '<p class="ephemeris-note">JPL approximate elements, fit valid 1800–2050; nominal errors are from JPL’s page. This is not a full Horizons/DE ephemeris. UTC uses a modern approximate TT/TDB offset. Scene body sizes are exaggerated; distances use one uniform AU scale.</p>'
+    : '<p class="ephemeris-note">Pluto and Ceres are still shown on legacy schematic orbits; current position is not claimed to be a JPL ephemeris.</p>';
+  return `<div class="object-stats"><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years (catalog)</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} scene units · exaggerated</strong></div>${provenance}</div>${earthNote}${accuracyNote}`;
+}
+function moonPositionStats(name: string): string {
+  const moon = MOON_CATALOG.find((item) => item.name === name);
+  if (!moon) return "";
+  return `<div class="object-stats"><div><span>PARENT BODY</span><strong>${moon.parent}</strong></div><div><span>ORBIT PERIOD</span><strong>${moon.orbitPeriodDays} days</strong></div><div><span>MODEL ORBIT RADIUS</span><strong>${moon.orbitRadius} scene units · exaggerated</strong></div><div><span>MODEL RADIUS</span><strong>${moon.radius} scene units · exaggerated</strong></div><div><span>POSITION SOURCE</span><strong>Schematic circular satellite orbit</strong></div></div><p class="ephemeris-note">Current orbital phase, eccentricity, inclination, libration and barycentric motion are not fetched from JPL Horizons.</p>`;
 }
 async function loadEarthRoads(): Promise<void> {
   const earth = solarSystem.bodies.find((item) => item.definition.name === "Earth");
@@ -164,7 +171,7 @@ for (const entry of entries) {
   button.innerHTML = `<span class="body-icon">${entry.symbol}</span><span>${entry.name}</span><span class="body-arrow">↗</span>`;
   button.addEventListener("click", () => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
-    const stats = body ? planetaryPositionStats(body) : "";
+    const stats = body ? planetaryPositionStats(body) : moonPositionStats(entry.name);
     selectBody(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
     const moon = solarSystem.moons.find((item) => item.name === entry.name);
@@ -202,7 +209,7 @@ view.renderer.domElement.addEventListener("pointerdown", (event) => {
   if (entry) {
     selectBody(entry.name);
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
-    const stats = body ? `<div class="object-stats"><div><span>SCENE ORBIT</span><strong>${body.definition.orbitRadius.toFixed(1)} units</strong></div><div><span>ORBIT PERIOD</span><strong>${body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} units</strong></div></div>` : "";
+    const stats = body ? planetaryPositionStats(body) : moonPositionStats(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
     const moon = solarSystem.moons.find((item) => item.name === entry.name);
     const cosmic = view.cosmicCatalog.objects.find((item) => item.name === entry.name);
