@@ -12,7 +12,7 @@ type CesiumViewer = {
 };
 type CesiumNamespace = {
   Viewer: new (container: HTMLElement, options: Record<string, unknown>) => CesiumViewer;
-  Cesium3DTileset: new (options: Record<string, unknown>) => unknown;
+  Cesium3DTileset: { fromUrl: (url: string, options?: Record<string, unknown>) => Promise<unknown> };
 };
 declare global {
   interface Window { Cesium?: CesiumNamespace; }
@@ -65,16 +65,15 @@ export class GooglePhotorealisticEarth {
       fullscreenButton: false,
       infoBox: false,
       selectionIndicator: false,
-      imageryProvider: false,
-      baseLayer: false,
+      globe: false,
       requestRenderMode: true,
       showCreditsOnScreen: true
     });
     this.viewer.scene.globe.show = false;
-    const tiles = new Cesium.Cesium3DTileset({
-      url: `https://tile.googleapis.com/v1/3dtiles/root.json?key=${encodeURIComponent(this.apiKey)}`,
-      showCreditsOnScreen: true
-    });
+    const tiles = await Cesium.Cesium3DTileset.fromUrl(
+      `https://tile.googleapis.com/v1/3dtiles/root.json?key=${encodeURIComponent(this.apiKey)}`,
+      { showCreditsOnScreen: true }
+    );
     this.viewer.scene.primitives.add(tiles);
   }
 
