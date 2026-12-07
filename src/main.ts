@@ -148,6 +148,14 @@ function planetaryPositionStats(body: typeof solarSystem.bodies[number]): string
     : '<p class="ephemeris-note">Pluto and Ceres are still shown on legacy schematic orbits; current position is not claimed to be a JPL ephemeris.</p>';
   return `<div class="object-stats"><div><span>ORBIT PERIOD</span><strong>${physical?.orbitalPeriodYears ?? body.definition.orbitPeriod} years</strong></div><div><span>MODEL RADIUS</span><strong>${body.definition.radius.toFixed(2)} scene units · exaggerated</strong></div>${provenance}${physicalInfo}</div>${earthNote}${accuracyNote}`;
 }
+function sunPositionStats(): string {
+  return `<div class="object-stats"><div><span>CLASS</span><strong>G2V · main-sequence star</strong></div><div><span>MEAN RADIUS</span><strong>695,700 km</strong></div><div><span>MASS</span><strong>1.9885 × 10³⁰ kg</strong></div><div><span>EFFECTIVE TEMPERATURE</span><strong>5,772 K</strong></div><div><span>AGE</span><strong>~4.57 billion years</strong></div><div><span>LUMINOSITY</span><strong>~3.828 × 10²⁶ W</strong></div><div><span>ROTATION</span><strong>~25 days at equator; differential</strong></div><div><span>SCENE MODEL</span><strong>Fixed heliocentric origin</strong></div></div><p class="ephemeris-note">The Sun is fixed at scene origin in this heliocentric visualization; its real motion around the Solar System barycenter is not modeled. Visual radius and glow are not to scale.</p>`;
+}
+function cosmicPositionStats(name: string): string {
+  const item = COSMIC_CATALOG.find((object) => object.name === name);
+  if (!item) return "";
+  return `<div class="object-stats"><div><span>OBJECT CLASS</span><strong>${item.type}</strong></div><div><span>CATALOG DISTANCE</span><strong>${item.distanceLy.toLocaleString()} light-years</strong></div><div><span>CATALOG RA</span><strong>${item.raDeg.toFixed(2)}°</strong></div><div><span>CATALOG DEC</span><strong>${item.decDeg.toFixed(2)}°</strong></div><div><span>MODEL SIZE</span><strong>${item.size} scene units · illustrative</strong></div><div><span>POSITION SOURCE</span><strong>Static catalog coordinates</strong></div></div><p class="ephemeris-note">Deep-space objects are placed with approximate catalog RA/Dec and distance; proper motion, parallax, exact coordinate epoch and live Gaia/JPL updates are not applied. Their distance is logarithmically compressed to fit the 3D view.</p>`;
+}
 function moonPositionStats(name: string): string {
   const moon = MOON_CATALOG.find((item) => item.name === name);
   if (!moon) return "";
@@ -176,7 +184,7 @@ for (const entry of entries) {
   button.innerHTML = `<span class="body-icon">${entry.symbol}</span><span>${entry.name}</span><span class="body-arrow">↗</span>`;
   button.addEventListener("click", () => {
     const body = solarSystem.bodies.find((item) => item.definition.name === entry.name);
-    const stats = body ? planetaryPositionStats(body) : moonPositionStats(entry.name);
+    const stats = body ? planetaryPositionStats(body) : moonPositionStats(entry.name) || (entry.name === "Sun" ? sunPositionStats() : cosmicPositionStats(entry.name));
     selectBody(entry.name);
     showBody(entry.name, entry.type, entry.description, entry.symbol, stats);
     const moon = solarSystem.moons.find((item) => item.name === entry.name);
