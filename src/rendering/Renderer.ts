@@ -37,6 +37,7 @@ export class Renderer implements EngineModule {
     this.scene.background = new THREE.Color(0x050816);
     // Pure black space background: no starfield texture, image, or procedural backdrop.
     this.scene.background = new THREE.Color(0x000000);
+    this.loadDeepSpaceBackground();
     this.camera.position.copy(DEFAULT_SOLAR_SYSTEM_FRAME.position);
     this.camera.fov = DEFAULT_SOLAR_SYSTEM_FRAME.fov;
     this.camera.updateProjectionMatrix();
@@ -100,6 +101,36 @@ export class Renderer implements EngineModule {
     this.scene.add(this.cosmicCatalog.group);
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(host);
+  }
+
+  private loadDeepSpaceBackground(): void {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
+    const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+    const maps = ["8k_stars_milky_way.jpg", "2k_stars_milky_way.jpg"];
+    const load = (mapIndex: number, hostIndex = 0): void => {
+      if (mapIndex >= maps.length) {
+        console.warn("NOVA ENGINE: Milky Way panorama unavailable; procedural starfield remains active.");
+        return;
+      }
+      if (hostIndex >= hosts.length) {
+        load(mapIndex + 1, 0);
+        return;
+      }
+      loader.load(
+        `https://${hosts[hostIndex]}/textures/download/${maps[mapIndex]}`,
+        (texture) => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.mapping = THREE.EquirectangularReflectionMapping;
+          texture.anisotropy = Math.min(this.renderer.capabilities.getMaxAnisotropy(), 8);
+          this.deepFieldTexture = texture;
+          if (this.backgroundImageEnabled) this.scene.background = texture;
+        },
+        undefined,
+        () => load(mapIndex, hostIndex + 1)
+      );
+    };
+    load(0);
   }
 
   private addStarfield(): void {
