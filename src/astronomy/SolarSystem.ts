@@ -426,7 +426,6 @@ export class SolarSystem {
       const d = body.definition;
       const meanAnomaly = (this.simulationDays / (d.orbitPeriod * 365.25)) * Math.PI * 2;
       let eccentricAnomaly = meanAnomaly;
-      // Newton-Raphson solve of Kepler's equation: M = E - e sin(E).
       for (let iteration = 0; iteration < 5; iteration++) {
         eccentricAnomaly -= (eccentricAnomaly - d.eccentricity * Math.sin(eccentricAnomaly) - meanAnomaly) /
           (1 - d.eccentricity * Math.cos(eccentricAnomaly));
@@ -440,7 +439,11 @@ export class SolarSystem {
       body.pivot.rotation.y = -trueAnomaly;
       body.pivot.rotation.x = d.inclination;
       body.mesh.rotation.y += deltaSeconds * timeScale * (.65 / Math.max(.15, Math.abs(d.rotationPeriod)));
-      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;\n    }\n    for (const moon of this.moonOrbits) {\n      moon.angle += deltaSeconds * timeScale * moon.speed * .025;\n      moon.mesh.rotation.y = moon.angle;\n    }\n    for (const body of this.bodies) {
+      if (body.clouds) body.clouds.rotation.y += deltaSeconds * timeScale * .018;
+    }
+    for (const moon of this.moonOrbits) {
+      moon.angle += deltaSeconds * timeScale * moon.speed * .025;
+      moon.mesh.rotation.y = moon.angle;
     }
   }
 
