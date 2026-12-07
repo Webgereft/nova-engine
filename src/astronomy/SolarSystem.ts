@@ -552,7 +552,7 @@ export class SolarSystem {
             texture.anisotropy = Math.min(this.textureQuality.maxAnisotropy, 8);
             material.userData.novaNightMap = texture;
             material.onBeforeCompile = (shader) => {
-              shader.uniforms.novaNightMap = { value: texture };
+              shader.uniforms.novaNightMap = { value: texture };\n              shader.uniforms.novaSunDirection = { value: new THREE.Vector3(1, 0, 0) };\n              material.userData.novaNightShader = shader;
               shader.fragmentShader = shader.fragmentShader.replace(
                 "#include <common>",
                 "#include <common>\
@@ -561,7 +561,7 @@ export class SolarSystem {
                 "#include <map_fragment>",
                 `#include <map_fragment>
                 vec3 novaCityLights = texture2D(novaNightMap, vMapUv).rgb;
-                float novaNightMask = smoothstep(0.35, -0.15, dot(normalize(normal), normalize(vec3(1.0, 0.15, 0.0))));
+                float novaSunDot = dot(normalize(normal), normalize(mat3(viewMatrix) * novaSunDirection));\n                float novaNightMask = 1.0 - smoothstep(-0.15, 0.35, novaSunDot);
                 diffuseColor.rgb = mix(diffuseColor.rgb, novaCityLights * 2.0, novaNightMask);`
               );
             };
@@ -682,6 +682,13 @@ export class SolarSystem {
     this.simulationDays += simulatedDays;
     this.sun.rotation.y += deltaSeconds * .12;
     const ephemerisDate = this.ephemerisDate;
+    const earth = this.bodies.find((body) => body.definition.name === "Earth");
+    if (earth) {
+      const sunDirection = earth.mesh.position.clone().negate().normalize();
+      const nightShader = (earth.mesh.material as THREE.MeshStandardMaterial).userData.novaNightShader as
+        { uniforms: { novaSunDirection?: { value: THREE.Vector3 } } } | undefined;
+      nightShader?.uniforms.novaSunDirection?.value.copy(sunDirection);
+    }
     for (const body of this.bodies) {
       const d = body.definition;
       const jplPosition = jplApproximatePosition(d.name, ephemerisDate);
