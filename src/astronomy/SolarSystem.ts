@@ -131,7 +131,7 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
     : use4K ? [file.replace(/^2k_/, "4k_"), file] : [file];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
-  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const hosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
   const loadCandidate = (index: number, hostIndex = 0): void => {
     if (index >= candidates.length) {
       if (name === "Earth") {
@@ -302,7 +302,7 @@ function loadEarthBathymetryMap(material: THREE.MeshStandardMaterial, quality: S
   const maps = quality.prefer4K
     ? ["4k_earth_bathymetry.jpg", "2k_earth_bathymetry.jpg"]
     : ["2k_earth_bathymetry.jpg"];
-  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const hosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
   const load = (mapIndex: number, hostIndex = 0): void => {
@@ -341,7 +341,7 @@ function loadEarthNormalMap(material: THREE.MeshStandardMaterial, quality: Solar
     : quality.prefer4K
       ? ["4k_earth_normal_map.jpg", "2k_earth_normal_map.jpg"]
       : ["2k_earth_normal_map.jpg"];
-  const hosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const hosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
   const load = (mapIndex: number, hostIndex = 0): void => {
@@ -404,7 +404,7 @@ function makeSaturnRings(): THREE.Mesh {
   const ringLoader = new THREE.TextureLoader();
   ringLoader.setCrossOrigin("anonymous");
   const ringMaps = ["8k_saturn_ring_alpha.png", "4k_saturn_ring_alpha.png", "2k_saturn_ring_alpha.png"];
-  const ringHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+  const ringHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
   const loadRingMap = (mapIndex: number, hostIndex = 0): void => {
     if (mapIndex >= ringMaps.length) {
       console.warn("NOVA ENGINE: Saturn ring map unavailable; procedural rings retained.");
@@ -451,7 +451,7 @@ export class SolarSystem {
     this.sun.name = "Sun";
     const sunLoader = new THREE.TextureLoader();
     sunLoader.setCrossOrigin("anonymous");
-    const sunHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+    const sunHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
     const loadSunMap = (hostIndex: number): void => {
       if (hostIndex >= sunHosts.length) {
         console.warn("NOVA ENGINE: real Sun map unavailable from both image hosts; luminous fallback retained.");
@@ -586,7 +586,7 @@ export class SolarSystem {
       const nightLoader = new THREE.TextureLoader();
       nightLoader.setCrossOrigin("anonymous");
       const nightMaps = ["4k_earth_nightmap.jpg", "2k_earth_nightmap.jpg"];
-      const nightHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+      const nightHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
       const loadNightMap = (mapIndex: number, hostIndex = 0): void => {
         if (mapIndex >= nightMaps.length) {
           console.warn("NOVA ENGINE: Earth night-light map unavailable; day map stays active.");
@@ -655,7 +655,7 @@ export class SolarSystem {
       const cloudMaps = this.textureQuality.maxTextureSize >= 8192 && this.textureQuality.prefer4K
         ? ["8k_earth_clouds.jpg", "4k_earth_clouds.jpg", "2k_earth_clouds.jpg"]
         : ["4k_earth_clouds.jpg", "2k_earth_clouds.jpg"];
-      const cloudHosts = ["cloud.solarsystemscope.com", "www.solarsystemscope.com"];
+      const cloudHosts = ["ssi.solarsystemscope.com", "cloud.solarsystemscope.com"];
       const loadCloudMap = (mapIndex: number, hostIndex = 0): void => {
         if (mapIndex >= cloudMaps.length) {
           console.warn("NOVA ENGINE: real Earth cloud map unavailable; procedural cloud layer retained.");
