@@ -672,10 +672,10 @@ export class SolarSystem {
     this.bodies.push({ definition, mesh, pivot, clouds, atmosphere });
   }
 
-  update(deltaSeconds: number, timeScale: number): void {
+  /** Simulation epoch: wall-clock UTC plus the currently simulated day offset. */\n  get ephemerisDate(): Date { return new Date(Date.now() + this.simulationDays * 86400000); }\n\n  update(deltaSeconds: number, timeScale: number): void {
     this.simulationDays += deltaSeconds * timeScale * 18;
     this.sun.rotation.y += deltaSeconds * .12;
-    const ephemerisDate = new Date(Date.now() + this.simulationDays * 86400000);
+    const ephemerisDate = this.ephemerisDate;
     for (const body of this.bodies) {
       const d = body.definition;
       const jplPosition = jplApproximatePosition(d.name, ephemerisDate);
