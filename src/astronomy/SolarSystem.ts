@@ -89,7 +89,7 @@ export interface SolarTextureQuality {
 }
 
 const DEFAULT_TEXTURE_QUALITY: SolarTextureQuality = {
-  prefer4K: false, maxAnisotropy: 8, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
+  prefer4K: false, maxAnisotropy: 16, highResolutionBodies: ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]
 };
 
 function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: SolarTextureQuality): THREE.Texture {
@@ -111,7 +111,7 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
-        texture.anisotropy = Math.min(quality.maxAnisotropy, 8);
+        texture.anisotropy = Math.min(quality.maxAnisotropy, 16);
         const mesh = solarTextureTargets.get(name);
         if (mesh) {
           const material = mesh.material as THREE.MeshStandardMaterial;
@@ -177,7 +177,7 @@ function makePlanetTexture(name: string, tint: number): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
-  texture.anisotropy = 8;
+  texture.anisotropy = 16;
   return texture;
 }
 
