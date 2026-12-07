@@ -39,6 +39,7 @@ function smoothNoise(x: number, y: number): number {
 }
 
 const REAL_TEXTURES: Record<string, string> = {
+  Sun: "2k_sun.jpg",
   Mercury: "2k_mercury.jpg",
   Venus: "2k_venus_surface.jpg",
   Earth: "2k_earth_daymap.jpg",
@@ -188,11 +189,22 @@ export class SolarSystem {
   private simulationDays = 0;
 
   constructor() {
-    this.sun = new THREE.Mesh(
-      new THREE.SphereGeometry(2.8, 64, 48),
-      new THREE.MeshBasicMaterial({ color: 0xffb94d })
-    );
+    const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    this.sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 96, 64), sunMaterial);
     this.sun.name = "Sun";
+    const sunLoader = new THREE.TextureLoader();
+    sunLoader.setCrossOrigin("anonymous");
+    sunLoader.load(
+      "https://www.solarsystemscope.com/textures/download/2k_sun.jpg",
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        sunMaterial.map = texture;
+        sunMaterial.needsUpdate = true;
+      },
+      undefined,
+      () => console.warn("NOVA ENGINE: real Sun map unavailable; luminous fallback retained.")
+    );
     this.group.add(this.sun);
     const sunlight = new THREE.PointLight(0xffe1ad, 1800, 260, 1.35);
     this.group.add(sunlight);
