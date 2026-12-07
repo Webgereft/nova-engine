@@ -118,7 +118,7 @@ function loadRealPlanetTexture(name: string, fallback: THREE.Texture, quality: S
   // Prioritize a few hero worlds instead of blindly loading 4K for every body.
   // 8K maps are memory-heavy (about 256 MiB uncompressed each). Reserve them
   // for Earth and the Moon on capable desktop GPUs; use 4K for other hero bodies.
-  const use8K = quality.prefer4K && quality.maxTextureSize >= 8192 && ["Earth", "Moon"].includes(name);
+  const use8K = quality.prefer4K && quality.maxTextureSize >= 8192 && ["Mercury", "Venus", "Earth", "Mars", "Moon"].includes(name);
   const use4K = quality.prefer4K && quality.highResolutionBodies.includes(name);
   const candidates = use8K
     ? [file.replace(/^2k_/, "8k_"), file.replace(/^2k_/, "4k_"), file]
